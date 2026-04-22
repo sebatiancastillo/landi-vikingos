@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vikingos — Tienda Virtual</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="./assets/css/estilos.css">
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce-bar">
+  🚚 Envío gratis a todo el país en compras mayores a <span>$150.000</span> &nbsp;|&nbsp; Paga por <span>Nequi · Daviplata · Efectivo</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">Vikingos<span></span></a>
+    <ul class="nav-links">
+      <li><a onclick="filterProducts('Todos',this)">Todos</a></li>
+      <li><a onclick="filterProducts('Muebles',this)">Muebles</a></li>
+      <li><a onclick="filterProducts('Organización',this)">Organización</a></li>
+      <li><a onclick="filterProducts('Decoración',this)">Decoración</a></li>
+    </ul>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="searchInput" type="text" placeholder="Buscar productos..." oninput="handleSearch(this.value)">
+      </div>
+      <button class="btn-icon" onclick="openCart()" title="Ver carrito">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO CAROUSEL -->
+<section class="hero-carousel" id="heroCarousel">
+  <div class="carousel-track" id="carouselTrack">
+    <div class="carousel-slide">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80" alt="Madera artesanal">
+      <div class="slide-overlay">
+        <p class="slide-tag">✦ Nueva colección</p>
+        <h1>Madera que<br>cuenta historias</h1>
+        <p>Piezas artesanales únicas faites a mano. Cada veta, irrepetible.</p>
+        <div class="hero-ctas">
+          <button class="btn-primary" onclick="document.querySelector('.catalog-section').scrollIntoView({behavior:'smooth'})">Ver catálogo</button>
+          <button class="btn-outline-light" onclick="openWhatsApp('Hola! Me gustaría conocer más.')">Escríbenos</button>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-slide">
+      <img src="https://images.unsplash.com/photo-1542621334-a254cf47733d?w=1600&q=80" alt="Taller carpintería">
+      <div class="slide-overlay">
+        <p class="slide-tag">✦ Personalizado</p>
+        <h1>Tu diseño en<br>madera real</h1>
+        <p>Dimensiones a la medida, tipo de madera y acabados a tu elección.</p>
+        <div class="hero-ctas">
+          <button class="btn-primary" onclick="document.querySelector('.catalog-section').scrollIntoView({behavior:'smooth'})">Cotizar ahora</button>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-slide">
+      <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?w=1600&q=80" alt="Piezas decorativas">
+      <div class="slide-overlay">
+        <p class="slide-tag">✦ Envíos a todo el país</p>
+        <h1>Arte en cada<br>rincón de tu hogar</h1>
+        <p>Marcos, repisas, accesorios y más. Embalaje especial para que lleguen perfectas.</p>
+        <div class="hero-ctas">
+          <button class="btn-primary" onclick="document.querySelector('.catalog-section').scrollIntoView({behavior:'smooth'})">Comprar ahora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="carousel-arrow carousel-prev" onclick="prevSlide()">❮</button>
+  <button class="carousel-arrow carousel-next" onclick="nextSlide()">❯</button>
+  <div class="carousel-dots" id="carouselDots"></div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <div class="trust-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div><strong>Envío rápido</strong><br>Despacho en 24–48 horas</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div><strong>Compra segura</strong><br>Garantía de satisfacción</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div><strong>Atención por WhatsApp</strong><br>Respuesta en minutos</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      </div>
+      <div><strong>Devoluciones</strong><br>15 días sin preguntas</div>
+    </div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<section class="catalog-section" id="catalogo">
+  <div class="section-head">
+    <h2 class="section-title">Nuestros <span>Productos</span></h2>
+    <p style="font-size:14px;color:var(--muted)" id="productCount">12 productos encontrados</p>
+  </div>
+  <div class="filters-row">
+    <span class="filter-label">Filtrar:</span>
+    <button class="filter-chip active" onclick="filterProducts('Todos',this)">Todos</button>
+    <button class="filter-chip" onclick="filterProducts('Muebles',this)">Muebles</button>
+    <button class="filter-chip" onclick="filterProducts('Organización',this)">Organización</button>
+    <button class="filter-chip" onclick="filterProducts('Decoración',this)">Decoración</button>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+  <div class="section-head">
+    <h2 class="section-title">Lo que dicen <span>nuestros clientes</span></h2>
+  </div>
+  <div class="reviews-grid" id="reviewsGrid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="logo">Vikingos</span>
+        <p>Piezas de madera artesanales faites a mano en Medellín. Cada pieza es única.</p>
+        <div class="footer-social">
+          <a class="social-btn" onclick="openWhatsApp('Hola!')"><i class="fab fa-whatsapp"></i></a>
+          <a class="social-btn" href="#"><i class="fab fa-instagram"></i></a>
+          <a class="social-btn" href="#"><i class="fab fa-facebook"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Tienda</h4>
+        <ul>
+          <li><a onclick="filterProducts('Todos',this)">Todos los productos</a></li>
+          <li><a onclick="filterProducts('Muebles',this)">Muebles</a></li>
+          <li><a onclick="filterProducts('Decoración',this)">Decoración</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Información</h4>
+        <ul>
+          <li><a>Cómo comprar</a></li>
+          <li><a>Envíos y entregas</a></li>
+          <li><a>Cambios y devoluciones</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contáctanos</h4>
+        <ul>
+          <li><a onclick="openWhatsApp('Hola!')">💬 WhatsApp</a></li>
+          <li><a>📍 Medellín, Colombia</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Vikingos. Todos los derechos reservados.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<button class="float-wa" onclick="openWhatsApp('Hola! Me gustaría hacer un pedido.')" title="Pedir por WhatsApp">
+  <div class="float-wa-pulse"></div>
+  <svg width="28" height="28" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg">Producto añadido al carrito</span>
+</div>
+
+<!-- OVERLAY + CART DRAWER -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h2 class="cart-title">Tu carrito</h2>
+    <button class="btn-icon" onclick="closeCart()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-items-wrap" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="subtotalVal">$0</span></div>
+      <div class="summary-row"><span>Envío</span><span style="color:var(--success);font-weight:500">Gratis ✓</span></div>
+    </div>
+    <div class="summary-total"><span>Total</span><span id="totalVal">$0</span></div>
+    <button class="btn-whatsapp" onclick="checkoutWhatsApp()">
+      <svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+      Pedir por WhatsApp
+    </button>
+    <button class="btn-continue" onclick="closeCart()">← Seguir comprando</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleModalClick(event)">
+  <div class="modal modal-wrap" id="productModal">
+    <button class="modal-close" onclick="closeModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="modal-inner" id="modalContent"></div>
+  </div>
+</div>
+
+<script src="./assets/js/app.js"></script>
+</body>
+</html>

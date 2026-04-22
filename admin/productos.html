@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Productos — Artemadera</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #f8f9fa; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: #1a1a2e; color: white; padding: 20px; }
+    .sidebar h2 { margin-bottom: 30px; color: #e94560; }
+    .sidebar a { display: block; color: #aaa; padding: 12px; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+    .sidebar a:hover, .sidebar a.active { background: #e94560; color: white; }
+    .main { flex: 1; padding: 30px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .btn-add { background: #e94560; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; font-weight: 600; }
+    .status { padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .status.active { background: #d4edda; color: #155724; }
+    .status.inactive { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <h2>Artemadera Admin</h2>
+      <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="productos.html" class="active"><i class="fas fa-box"></i> Productos</a>
+      <a href="#"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+      <a href="#"><i class="fas fa-users"></i> Clientes</a>
+      <a href="#"><i class="fas fa-cog"></i> Configuración</a>
+    </aside>
+    <main class="main">
+      <div class="header">
+        <h1>Gestión de Productos</h1>
+        <button class="btn-add"><i class="fas fa-plus"></i> Nuevo Producto</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Marco de Roble 30x40</td>
+              <td>Marcos</td>
+              <td>$120.000</td>
+              <td>5</td>
+              <td><span class="status active">Activo</span></td>
+              <td><i class="fas fa-edit" style="cursor:pointer;margin-right:10px"></i><i class="fas fa-trash" style="cursor:pointer;color:#e94560"></i></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Repisa de Cedro</td>
+              <td>Repisas</td>
+              <td>$85.000</td>
+              <td>8</td>
+              <td><span class="status active">Activo</span></td>
+              <td><i class="fas fa-edit" style="cursor:pointer;margin-right:10px"></i><i class="fas fa-trash" style="cursor:pointer;color:#e94560"></i></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Artemadera</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #f8f9fa; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: #1a1a2e; color: white; padding: 20px; }
+    .sidebar h2 { margin-bottom: 30px; color: #e94560; }
+    .sidebar a { display: block; color: #aaa; padding: 12px; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+    .sidebar a:hover, .sidebar a.active { background: #e94560; color: white; }
+    .main { flex: 1; padding: 30px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .stat-card h3 { color: #666; font-size: 14px; font-weight: 500; }
+    .stat-card .value { font-size: 32px; font-weight: 700; color: #1a1a2e; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <h2>Artemadera Admin</h2>
+      <a href="index.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="productos.html"><i class="fas fa-box"></i> Productos</a>
+      <a href="#"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+      <a href="#"><i class="fas fa-users"></i> Clientes</a>
+      <a href="#"><i class="fas fa-cog"></i> Configuración</a>
+    </aside>
+    <main class="main">
+      <div class="header">
+        <h1>Dashboard</h1>
+        <p>Bienvenido al panel de administración</p>
+      </div>
+      <div class="stats">
+        <div class="stat-card">
+          <h3>Total Productos</h3>
+          <div class="value">24</div>
+        </div>
+        <div class="stat-card">
+          <h3>Pedidos del Mes</h3>
+          <div class="value">18</div>
+        </div>
+        <div class="stat-card">
+          <h3>Ingresos del Mes</h3>
+          <div class="value">$4.2M</div>
+        </div>
+        <div class="stat-card">
+          <h3>Mensajes por WhatsApp</h3>
+          <div class="value">45</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Últimos Pedidos</h3>
+        <table style="width: 100%; margin-top: 15px; border-collapse: collapse;">
+          <tr style="text-align: left; border-bottom: 1px solid #eee;">
+            <th style="padding: 10px;">ID</th>
+            <th style="padding: 10px;">Cliente</th>
+            <th style="padding: 10px;">Producto</th>
+            <th style="padding: 10px;">Estado</th>
+          </tr>
+          <tr>
+            <td style="padding: 10px;">#001</td>
+            <td style="padding: 10px;">Juan Pérez</td>
+            <td style="padding: 10px;">Marco de Roble</td>
+            <td style="padding: 10px;"><span style="color: green;">Completado</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 10px;">#002</td>
+            <td style="padding: 10px;">María Gómez</td>
+            <td style="padding: 10px;">Repisa de Cedro</td>
+            <td style="padding: 10px;"><span style="color: orange;">Pendiente</span></td>
+          </tr>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
