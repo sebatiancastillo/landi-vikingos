@@ -4,7 +4,7 @@ productos_bp = Blueprint('productos', __name__)
 
 @productos_bp.route('/', methods=['GET'])
 def get_productos():
-    from config.database import get_db_connection
+    from backend.config.database import get_db_connection
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM productos WHERE activo = 1")
@@ -14,7 +14,7 @@ def get_productos():
 
 @productos_bp.route('/<int:id>', methods=['GET'])
 def get_producto(id):
-    from config.database import get_db_connection
+    from backend.config.database import get_db_connection
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM productos WHERE id = ?", (id,))

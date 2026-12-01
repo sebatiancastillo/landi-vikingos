@@ -4,7 +4,7 @@ pedidos_bp = Blueprint('pedidos', __name__)
 
 @pedidos_bp.route('/', methods=['GET'])
 def get_pedidos():
-    from config.database import get_db_connection
+    from backend.config.database import get_db_connection
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM pedidos ORDER BY created_at DESC")
@@ -14,7 +14,7 @@ def get_pedidos():
 
 @pedidos_bp.route('/', methods=['POST'])
 def create_pedido():
-    from config.database import get_db_connection
+    from backend.config.database import get_db_connection
     data = request.get_json()
     conn = get_db_connection()
     cursor = conn.cursor()

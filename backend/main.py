@@ -9,12 +9,12 @@ from backend.app.controllers.productos import productos_bp
 from backend.app.controllers.pedidos import pedidos_bp
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'artemadera-secret-key-2026'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'change-me-in-production')
 
 @app.route('/')
 def index():
     return jsonify({
-        'name': 'Artemadera API',
+        'name': 'Vikingos API',
         'version': '1.0.0',
         'status': 'running'
     })
@@ -24,4 +24,5 @@ app.register_blueprint(pedidos_bp, url_prefix='/api/pedidos')
 
 if __name__ == '__main__':
     init_db()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    debug = os.environ.get('FLASK_DEBUG', '0') == '1'
+    app.run(debug=debug, host='0.0.0.0', port=5000)

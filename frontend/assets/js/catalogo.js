@@ -50,7 +50,7 @@ const CATEGORIAS = {
       { id: 6, nombre: 'Consola de Entrada Esbelta', precio: 180000, imagen: '', descripcion: 'Consola slim para recibidor, 30cm de profundidad.', dimensiones: '90x30x80cm', madera: 'nogal' },
       { id: 7, nombre: 'Organizador Mudroom Compacto', precio: 95000, imagen: '', descripcion: 'Organizador con ganchos y repisa para llaves.', dimensiones: '40x15cm', madera: 'cedro' },
       { id: 8, nombre: 'Banca de Entrada con Almacenaje', precio: 220000, imagen: '', descripcion: 'Banca con cajón interno para zapatos.', dimensiones: '80x40x45cm', madera: 'roble' },
-      { id: 9, nombre: 'Llavero de Pared con Repisa', precio: 45000, imagen: '', descripcion: 'Llavero con repisa小,ganchos oculta.', dimensiones: '25x10cm', madera: 'pino' },
+      { id: 9, nombre: 'Llavero de Pared con Repisa', precio: 45000, imagen: '', descripcion: 'Llavero con repisa pequeña, ganchos ocultos.', dimensiones: '25x10cm', madera: 'pino' },
       { id: 10, nombre: 'Perchero de Pared de Listones', precio: 75000, imagen: '', descripcion: 'Perchero con 5 ganchos de listón.', dimensiones: '60x10cm', madera: 'pino' }
     ]
   },
@@ -60,7 +60,7 @@ const CATEGORIAS = {
     icono: '🎨',
     productos: [
       { id: 11, nombre: 'Espejos Decorativos', precio: 150000, imagen: '', descripcion: 'Marco de madera con espejo biselado.', dimensiones: '60x80cm', madera: 'nogal' },
-      { id: 12, nombre: 'Cuadros Artesanales', precio: 85000, imagen: '', descripcion: 'Retazos de madera formingabstract art.', dimensiones: '40x40cm', madera: 'varios' },
+      { id: 12, nombre: 'Cuadros Artesanales', precio: 85000, imagen: '', descripcion: 'Retazos de madera formando arte abstracto.', dimensiones: '40x40cm', madera: 'varios' },
       { id: 13, nombre: 'Repisas Híbridas de Diseño', precio: 95000, imagen: '', descripcion: 'Repisa con diseño geométrico.', dimensiones: '60x20cm', madera: 'cedro' },
       { id: 14, nombre: 'Reloj de Pared en Madera Sólida', precio: 110000, imagen: '', descripcion: 'Reloj con números tallados.', dimensiones: '40cm diam', madera: 'roble' },
       { id: 15, nombre: 'Set de Portavasos Geométricos', precio: 45000, imagen: '', descripcion: 'Set de 4 portavasos con patrón.', dimensiones: '10x10x5cm', madera: 'nogal' }
@@ -68,8 +68,36 @@ const CATEGORIAS = {
   }
 };
 
-/* ── Cargar productos desde categorías ── */
+/* ── Cargar productos desde la fuente única (data.js) ── */
 function _cargarProductos() {
+  if (window.PRODUCTS && window.PRODUCTS.length) {
+    const catMap = { 'Muebles':'muebles', 'Organización':'organizacion', 'Organizacion':'organizacion', 'Decoración':'decoracion', 'Decoracion':'decoracion' };
+    const catNames = { 'muebles':'Muebles y Home Office', 'organizacion':'Organización y Entrada', 'decoracion':'Decoración y Arte' };
+    const catIcons = { 'muebles':'💼', 'organizacion':'🚪', 'decoracion':'🎨' };
+    Object.keys(catNames).forEach(k => {
+      if (!CATEGORIAS[k]) CATEGORIAS[k] = { nombre: catNames[k], descripcion: '', icono: catIcons[k], productos: [] };
+      else CATEGORIAS[k].productos = [];
+    });
+    const todos = [];
+    window.PRODUCTS.forEach(prod => {
+      const key = catMap[prod.category] || 'muebles';
+      const p = {
+        id: prod.id,
+        nombre: prod.name,
+        precio: prod.price,
+        imagen: prod.image || '',
+        descripcion: prod.desc,
+        dimensiones: (prod.sizes && prod.sizes[0]) || '',
+        madera: prod.wood || '',
+        categoria: key,
+        categoriaNombre: CATEGORIAS[key].nombre,
+        activo: true
+      };
+      CATEGORIAS[key].productos.push(p);
+      todos.push(p);
+    });
+    return todos;
+  }
   const todos = [];
   Object.keys(CATEGORIAS).forEach(catKey => {
     const cat = CATEGORIAS[catKey];
@@ -101,9 +129,9 @@ function _construirCategorias() {
 
   const cats = Object.keys(CATEGORIAS);
   cont.innerHTML = `
-    <button class="cat-btn active" onclick="setFiltro('todos')">Todos</button>
+    <button class="cat-btn active" onclick="setFiltro('todos', event)">Todos</button>
     ${cats.map(c => `
-      <button class="cat-btn" onclick="setFiltro('${c}')">
+      <button class="cat-btn" onclick="setFiltro('${c}', event)">
         ${CATEGORIAS[c].icono} ${CATEGORIAS[c].nombre}
       </button>
     `).join('')}
@@ -111,9 +139,10 @@ function _construirCategorias() {
 }
 
 /* ── Filtrar por categoría ── */
-function setFiltro(cat) {
+function setFiltro(cat, ev) {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+  const btn = ev ? ev.target : (window.event ? window.event.target : null);
+  if (btn) btn.classList.add('active');
   filtroCategoria = cat;
   render();
 }
