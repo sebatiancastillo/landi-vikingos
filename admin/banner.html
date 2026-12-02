@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banner — Vikingos Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="./assets/css/admin.css">
+</head>
+<body>
+  <div class="ad-layout">
+    <aside class="ad-sidebar">
+      <a class="ad-brand" href="index.html" aria-label="Vikingos Admin">
+        <img src="./assets/img/logo-vikingos-light.svg" alt="Vikingos">
+      </a>
+      <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="productos.html"><i class="fas fa-box"></i> Productos</a>
+      <a href="categorias.html"><i class="fas fa-tags"></i> Categorías</a>
+      <a href="banner.html" class="active"><i class="fas fa-image"></i> Banner</a>
+      <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</a>
+    </aside>
+    <main class="ad-main">
+      <div class="ad-header"><h1>Banner de bienvenida</h1></div>
+      <div class="ad-card">
+        <div class="ad-form-group"><label>Título</label><input type="text" id="bTitulo"></div>
+        <div class="ad-form-group"><label>Texto</label><textarea id="bTexto"></textarea></div>
+        <div class="ad-form-group"><label>Texto del botón</label><input type="text" id="bBoton"></div>
+        <div class="ad-form-group"><label>Destino del botón (URL)</label><input type="text" id="bDestino"></div>
+        <div class="ad-form-group"><label>Imagen del banner</label>
+          <input type="file" id="bImagenFile" accept="image/*">
+          <input type="text" id="bImagenUrl" placeholder="o URL de imagen">
+          <img id="bPreview" class="ad-preview-img" style="display:none;">
+        </div>
+        <div class="ad-form-group"><label><input type="checkbox" id="bActivo"> Activo</label></div>
+        <button class="ad-btn ad-btn-primary" onclick="saveBanner()">Guardar banner</button>
+      </div>
+    </main>
+  </div>
+  <div id="adToast" class="ad-toast"></div>
+  <script src="./assets/js/admin.js"></script>
+  <script src="./assets/js/banner.js"></script>
+  <script>
+    async function logout() {
+      await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+      location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

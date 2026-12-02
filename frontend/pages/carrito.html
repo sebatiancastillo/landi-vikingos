@@ -8,26 +8,34 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <title>Carrito de Compras — Vikingos</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/estilos.css">
   <link rel="stylesheet" href="../assets/css/catalogo.css">
 </head>
 <body>
   <div id="navbar"></div>
-  <section class="store" style="padding-top: 120px;">
-    <div class="section-head">
-      <p class="section-tag">Tu compra</p>
-      <h2 class="section-title">Carrito de Compras</h2>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <p class="eyebrow">Tu compra</p>
+      <h1>Carrito de compras.</h1>
+      <p>Revisa las piezas que elegiste y envía tu cotización por WhatsApp. No se realiza ningún pago en línea.</p>
     </div>
-    <div class="cp-body" id="cpBody" style="max-width: 800px; margin: 0 auto;"></div>
-    <div class="cp-foot" id="cpFoot" style="max-width: 800px; margin: 2rem auto;"></div>
   </section>
-  <a class="wa-float" href="https://wa.me/573007354244?text=Hola%2C%20me%20interesa%20una%20pieza%20de%20madera%20🪵" target="_blank">
+
+  <section class="store">
+    <div class="cp-body" id="cpBody"></div>
+    <div id="cpSummary"></div>
+  </section>
+
+  <a class="wa-float" href="https://wa.me/573224502005?text=Hola%20Vikingos!%20Quiero%20cotizar%20una%20pieza%20en%20madera." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
     <i class="fab fa-whatsapp"></i>
   </a>
+
   <div id="footer"></div>
-  <script src="../assets/js/data.js"></script>
-  <script src="../assets/js/catalogo.js"></script>
+
+  <script src="../assets/js/data.js?v=6"></script>
+  <script src="../assets/js/components.js?v=6"></script>
+  <script src="../assets/js/catalogo.js?v=6"></script>
 </body>
 </html>

@@ -10,6 +10,10 @@ venv/
 *.sqlite
 *.sqlite3
 
+# Imágenes subidas en desarrollo
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # OS
 .DS_Store
 Thumbs.db

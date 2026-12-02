@@ -2,15 +2,94 @@
    Vikingos — JavaScript Principal
    ============================================ */
 
-// CONFIGURACIÓN
+// CONFIGURACIÓN (desde data.js)
+const SITE = (window.SITE_CONFIG || {});
 const CONFIG = {
-  whatsappNumber: '573007354244',
-  storeName: 'Vikingos',
-  currency: 'COP',
+  whatsappNumber: SITE.whatsappNumber || '573224502005',
+  storeName: SITE.storeName || 'Vikingos',
+  currency: SITE.currency || 'COP',
+  hideDemo: !!SITE.hideDemo,
+  showDemoBadge: SITE.showDemoBadge !== false,
 };
 
-// DATOS DE PRODUCTOS (fuente única: data.js)
-const products = (window.PRODUCTS || []).slice();
+// DATOS DE PRODUCTOS (fuente: API, fallback a data.js)
+let products = (window.PRODUCTS || []).map(p => window.normalizeProduct ? window.normalizeProduct(p) : p);
+
+async function loadProductsFromApi() {
+  const API_BASE = window.API_BASE || '';
+  try {
+    const res = await fetch(API_BASE + '/api/productos/?_t=' + Date.now(), { credentials: 'include' });
+    if (!res.ok) throw new Error('API no disponible');
+    const data = await res.json();
+    if (Array.isArray(data) && data.length >= 0) {
+      products = data.map(p => window.normalizeProduct ? window.normalizeProduct(p) : p);
+      return true;
+    }
+  } catch (e) {
+    // fallback a data.js (ya cargado)
+  }
+  return false;
+}
+
+// CATEGORÍAS (nombres actualizados desde el admin)
+async function loadCategoriesFromApi() {
+  try {
+    const res = await fetch((window.API_BASE || '') + '/api/categorias/?activo=1&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length) {
+      window.CATEGORIES = data.map(c => ({ id: c.slug, name: c.nombre }));
+    }
+  } catch (e) {
+    // Se conservan las categorías de data.js
+  }
+}
+
+// BANNER EDITABLE (desde el admin)
+async function loadBannerFromApi() {
+  const banner = document.getElementById('promoBanner');
+  if (!banner) return;
+  try {
+    const res = await fetch((window.API_BASE || '') + '/api/config/banner?_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    const activo = data.banner_activo === '1' || data.banner_activo === true;
+    if (!activo) { banner.hidden = true; return; }
+
+    const titulo = (data.banner_titulo || '').trim();
+    const texto = (data.banner_texto || '').trim();
+    const imagen = (data.banner_imagen || '').trim();
+    if (!titulo && !texto && !imagen) { banner.hidden = true; return; }
+
+    const titleEl = document.getElementById('promoBannerTitle');
+    const textEl = document.getElementById('promoBannerText');
+    const btn = document.getElementById('promoBannerBtn');
+    const bg = document.getElementById('promoBannerBg');
+    titleEl.textContent = titulo;
+    textEl.textContent = texto;
+    titleEl.style.display = titulo ? '' : 'none';
+    textEl.style.display = texto ? '' : 'none';
+    if (imagen) {
+      bg.style.backgroundImage = `url("${window.resolveAssetUrl ? window.resolveAssetUrl(imagen) : imagen}")`;
+    }
+    const boton = (data.banner_boton || '').trim();
+    const destino = (data.banner_destino || '').trim() || '#catalogo';
+    btn.textContent = boton || 'Ver catálogo';
+    btn.href = destino;
+    btn.style.display = boton || destino ? '' : 'none';
+    banner.hidden = false;
+  } catch (e) {
+    banner.hidden = true;
+  }
+}
+
+// MENÚ MÓVIL
+function toggleMenu() {
+  const nav = document.getElementById('mobileNav');
+  const btn = document.getElementById('menuToggle');
+  if (nav) nav.classList.toggle('open');
+  if (btn) btn.classList.toggle('open');
+}
 
 // RESEÑAS
 const reviews = [
@@ -39,8 +118,20 @@ function starsHTML(n, count) {
 }
 
 // RENDER PRODUCTOS
+function isPublic(p) {
+  if (!p || p.status !== 'published') return false;
+  if (p.price == null) return false;
+  if (CONFIG.hideDemo && p.demo) return false;
+  return true;
+}
+
+function categoryName(id) {
+  const c = (window.CATEGORIES || []).find(x => x.id === id);
+  return c ? c.name : id;
+}
+
 function renderProducts() {
-  let list = [...products];
+  let list = products.filter(isPublic);
 
   if (currentFilter !== 'Todos') {
     list = list.filter(p => p.category === currentFilter);
@@ -48,31 +139,46 @@ function renderProducts() {
 
   if (currentSearch) {
     const q = currentSearch.toLowerCase();
-    list = list.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+    list = list.filter(p => p.name.toLowerCase().includes(q) || categoryName(p.category).toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
   }
 
-  document.getElementById('productCount').textContent = `${list.length} producto${list.length !== 1 ? 's' : ''} encontrado${list.length !== 1 ? 's' : ''}`;
+  const countEl = document.getElementById('productCount');
+  if (countEl) countEl.textContent = `${list.length} producto${list.length !== 1 ? 's' : ''} encontrado${list.length !== 1 ? 's' : ''}`;
 
-  document.getElementById('productGrid').innerHTML = list.map(p => `
-    <div class="product-card" onclick="openModal(${p.id})">
-      <div class="product-img-wrap">${p.emoji}</div>
-      ${p.badge ? `<span class="badge badge-${p.badge}">${p.badge === 'new' ? 'Nuevo' : 'Tendencia'}</span>` : ''}
-      <div class="card-actions">
-        <button class="btn-add-card" onclick="addToCart(event,${p.id})">+ Añadir al carrito</button>
-      </div>
+  const grid = document.getElementById('productGrid');
+  if (!grid) return;
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <h3>Estamos preparando nuevas piezas</h3>
+        <p>Muy pronto encontrarás aquí nuestros muebles y detalles en madera. Mientras tanto, escríbenos para cotizar algo a medida.</p>
+        <button class="btn-primary" onclick="openWhatsApp('Hola Vikingos! Quiero cotizar un mueble a medida.')">Cotizar por WhatsApp</button>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const imgHtml = p.image
+      ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+      : `<div class="product-placeholder"><span class="ph-mark">V</span><span>Foto próximamente</span></div>`;
+    const demoBadge = (p.demo && CONFIG.showDemoBadge) ? '<span class="badge badge-demo">Demo</span>' : '';
+    return `
+    <article class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img-wrap">${imgHtml}${demoBadge}</div>
       <div class="card-body">
-        <p class="card-category">${p.category}</p>
+        <p class="card-category">${categoryName(p.category)}</p>
         <h3 class="card-name">${p.name}</h3>
-        <div class="card-stars">${starsHTML(p.rating, p.reviews)}</div>
+        <p class="card-code">Código: ${p.sku}</p>
         <div class="card-price-row">
           <span class="price-current">${formatPrice(p.price)}</span>
         </div>
-        <div class="card-variants">
-          ${p.colors.map(c => `<div class="variant-dot" style="background:${c}"></div>`).join('')}
-        </div>
+        ${p.finishes && p.finishes.length ? `<div class="card-variants">${p.finishes.slice(0, 3).map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+        <button class="btn-add-card" onclick="addToCart(event,${p.id})">+ Añadir al carrito</button>
       </div>
-    </div>
-  `).join('');
+    </article>
+  `;
+  }).join('');
 }
 
 // RENDER RESEÑAS
@@ -116,12 +222,20 @@ function saveCart() {
 function addToCart(event, id) {
   if (event) event.stopPropagation();
   const p = products.find(x => x.id === id);
-  const key = `${id}`;
-  const existing = cart.find(x => x.key === key);
+  if (!p) return;
+  const existing = cart.find(x => x.id === id);
   if (existing) {
-    existing.qty++;
+    existing.qty = (existing.qty || 1) + 1;
   } else {
-    cart.push({ key, id, name: p.name, price: p.price, emoji: p.emoji, qty: 1 });
+    cart.push({
+      id,
+      name: p.name,
+      price: p.price,
+      sku: p.sku,
+      image: p.image || '',
+      emoji: p.emoji || '🪑',
+      qty: 1
+    });
   }
   saveCart();
   updateCartUI();
@@ -129,16 +243,20 @@ function addToCart(event, id) {
 }
 
 function updateCartUI() {
-  const total = cart.reduce((s, x) => s + x.qty, 0);
+  const total = cart.reduce((s, x) => s + (x.qty || 1), 0);
   const cc = document.getElementById('cartCount');
-  cc.textContent = total;
-  cc.classList.toggle('visible', total > 0);
+  if (cc) {
+    cc.textContent = total;
+    cc.classList.toggle('visible', total > 0);
+  }
   renderCartItems();
+  try { window.dispatchEvent(new CustomEvent('vikingos:cart-updated')); } catch (e) {}
 }
 
 function renderCartItems() {
   const wrap = document.getElementById('cartItems');
   const footer = document.getElementById('cartFooter');
+  if (!wrap || !footer) return;
 
   if (cart.length === 0) {
     wrap.innerHTML = `<div class="cart-empty"><p>Tu carrito está vacío</p></div>`;
@@ -149,14 +267,15 @@ function renderCartItems() {
   footer.style.display = 'block';
   wrap.innerHTML = cart.map(item => `
     <div class="cart-item">
-      <div class="cart-item-img">${item.emoji}</div>
+      <div class="cart-item-img">${item.image ? `<img src="${item.image}" alt="${item.name}">` : (item.emoji || '🪑')}</div>
       <div class="cart-item-info">
         <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-code">Código: ${item.sku || item.id}</div>
         <div class="cart-item-actions">
-          <button class="qty-btn" onclick="changeQty('${item.key}',-1)">−</button>
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
           <span class="qty-num">${item.qty}</span>
-          <button class="qty-btn" onclick="changeQty('${item.key}',1)">+</button>
-          <button class="btn-remove" onclick="removeItem('${item.key}')">✕</button>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          <button class="btn-remove" onclick="removeItem(${item.id})">✕</button>
         </div>
       </div>
       <div class="cart-item-price">${formatPrice(item.price * item.qty)}</div>
@@ -164,23 +283,25 @@ function renderCartItems() {
   `).join('');
 
   const subtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
-  document.getElementById('subtotalVal').textContent = formatPrice(subtotal);
-  document.getElementById('totalVal').textContent = formatPrice(subtotal);
+  const subtotalEl = document.getElementById('subtotalVal');
+  const totalEl = document.getElementById('totalVal');
+  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+  if (totalEl) totalEl.textContent = formatPrice(subtotal);
 }
 
-function changeQty(key, delta) {
-  const item = cart.find(x => x.key === key);
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
   if (!item) return;
-  item.qty += delta;
+  item.qty = (item.qty || 1) + delta;
   if (item.qty <= 0) {
-    cart = cart.filter(x => x.key !== key);
+    cart = cart.filter(x => x.id !== id);
   }
   saveCart();
   updateCartUI();
 }
 
-function removeItem(key) {
-  cart = cart.filter(x => x.key !== key);
+function removeItem(id) {
+  cart = cart.filter(x => x.id !== id);
   saveCart();
   updateCartUI();
 }
@@ -191,7 +312,8 @@ function checkoutWhatsApp() {
   const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
   let msg = `Hola ${CONFIG.storeName}! 👋 Quiero hacer el siguiente pedido:\n\n`;
   cart.forEach(item => {
-    msg += `▪ ${item.name} x${item.qty} = ${formatPrice(item.price * item.qty)}\n`;
+    const code = item.sku ? ` (Código: ${item.sku})` : '';
+    msg += `▪ ${item.name}${code} x${item.qty} = ${formatPrice(item.price * item.qty)}\n`;
   });
   msg += `\n💰 *Total: ${formatPrice(total)}*`;
   openWhatsApp(msg);
@@ -199,6 +321,24 @@ function checkoutWhatsApp() {
 
 function openWhatsApp(msg) {
   window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function askWhatsApp(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const msg = `Hola ${CONFIG.storeName}! 👋 Me interesa el producto: ${p.name} (Código: ${p.sku}). ¿Me pueden dar más información?`;
+  openWhatsApp(msg);
+}
+
+function shareProduct(id) {
+  const url = `${location.origin}${location.pathname}?product=${id}`;
+  if (navigator.share) {
+    navigator.share({ title: (products.find(x=>x.id===id)||{}).name || CONFIG.storeName, url }).catch(()=>{});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showToast('Enlace copiado al portapapeles ✓')).catch(() => showToast('No se pudo copiar el enlace'));
+  } else {
+    window.prompt('Copia este enlace:', url);
+  }
 }
 
 // CARRITO DRAWER
@@ -217,30 +357,44 @@ function closeCart() {
 // MODAL
 function openModal(id) {
   const p = products.find(x => x.id === id);
-  selectedSize = p.sizes[0];
+  if (!p) return;
+  const imgHtml = p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="font-size:80px">${p.emoji || '🪑'}</div>`;
+  const galleryHtml = (p.gallery && p.gallery.length) ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${p.gallery.map(g => `<img src="${g}" alt="${p.name}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">`).join('')}</div>` : '';
+  const materialsHtml = (p.materials && p.materials.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Materiales:</strong> ${p.materials.join(', ')}</p>` : '';
+  const dimsHtml = p.dimensions ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Medidas:</strong> ${p.dimensions}</p>` : '';
+  const finishesHtml = (p.finishes && p.finishes.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Acabados:</strong> ${p.finishes.join(', ')}</p>` : '';
+  const demoBadge = (p.demo && CONFIG.showDemoBadge) ? '<span class="badge badge-demo" style="position:static;display:inline-block;margin-bottom:8px;">Demo</span>' : '';
   document.getElementById('modalContent').innerHTML = `
-    <div class="modal-gallery">${p.emoji}</div>
+    <div class="modal-gallery">${imgHtml}${galleryHtml}</div>
     <div class="modal-body">
-      <p class="modal-category">${p.category}</p>
+      ${demoBadge}
+      <p class="modal-category">${categoryName(p.category)}${p.subcategory ? ' · ' + p.subcategory : ''}</p>
       <h2 class="modal-name">${p.name}</h2>
-      <div class="modal-stars">${starsHTML(p.rating, p.reviews)}</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Código: ${p.sku}</p>
       <div class="modal-price">
         <span class="modal-price-main">${formatPrice(p.price)}</span>
       </div>
-      <p class="modal-desc">${p.desc}</p>
+      <p class="modal-desc">${p.description || p.desc || ''}</p>
+      ${materialsHtml}${dimsHtml}${finishesHtml}
       <div class="modal-actions">
         <button class="btn-add-modal" onclick="addToCart(null,${p.id})">🛒 Añadir al carrito</button>
-        <button class="btn-wa-modal" onclick="openWhatsApp('Hola! Me interesa: ${p.name}')">Preguntar</button>
+        <button class="btn-wa-modal" onclick="askWhatsApp(${p.id})">Consultar por WhatsApp</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn-continue" onclick="shareProduct(${p.id})" style="width:100%;">🔗 Compartir enlace</button>
       </div>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+  // Update URL for shareability
+  try { history.replaceState(null, '', `?product=${p.id}`); } catch (e) {}
 }
 
 function closeModal() {
   document.getElementById('modalOverlay').classList.remove('open');
   document.body.style.overflow = '';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
 }
 
 function handleModalClick(e) {
@@ -314,6 +468,19 @@ function goToSlide(index) {
 
 // INIT
 initCarousel();
-renderProducts();
-renderReviews();
-updateCartUI();
+(async () => {
+  await Promise.all([loadProductsFromApi(), loadCategoriesFromApi(), loadBannerFromApi()]);
+  renderProducts();
+  renderReviews();
+  updateCartUI();
+
+  // Abrir producto compartido por URL
+  const params = new URLSearchParams(location.search);
+  const pid = params.get('product') || params.get('p');
+  if (pid) {
+    const id = parseInt(pid, 10);
+    if (!isNaN(id) && products.some(x => x.id === id)) {
+      setTimeout(() => openModal(id), 200);
+    }
+  }
+})();

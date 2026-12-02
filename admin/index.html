@@ -3,83 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — Vikingos</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Dashboard — Vikingos Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/img/favicon.svg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'DM Sans', sans-serif; background: #f8f9fa; }
-    .admin-layout { display: flex; min-height: 100vh; }
-    .sidebar { width: 250px; background: #1a1a2e; color: white; padding: 20px; }
-    .sidebar h2 { margin-bottom: 30px; color: #e94560; }
-    .sidebar a { display: block; color: #aaa; padding: 12px; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
-    .sidebar a:hover, .sidebar a.active { background: #e94560; color: white; }
-    .main { flex: 1; padding: 30px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-    .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-    .stat-card h3 { color: #666; font-size: 14px; font-weight: 500; }
-    .stat-card .value { font-size: 32px; font-weight: 700; color: #1a1a2e; margin-top: 10px; }
-  </style>
+  <link rel="stylesheet" href="./assets/css/admin.css">
 </head>
 <body>
-  <div class="admin-layout">
-    <aside class="sidebar">
-      <h2>Vikingos Admin</h2>
+  <div class="ad-layout">
+    <aside class="ad-sidebar">
+      <a class="ad-brand" href="index.html" aria-label="Vikingos Admin">
+        <img src="./assets/img/logo-vikingos-light.svg" alt="Vikingos">
+      </a>
       <a href="index.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
       <a href="productos.html"><i class="fas fa-box"></i> Productos</a>
-      <a href="#"><i class="fas fa-shopping-cart"></i> Pedidos</a>
-      <a href="#"><i class="fas fa-users"></i> Clientes</a>
-      <a href="#"><i class="fas fa-cog"></i> Configuración</a>
+      <a href="categorias.html"><i class="fas fa-tags"></i> Categorías</a>
+      <a href="banner.html"><i class="fas fa-image"></i> Banner</a>
+      <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</a>
     </aside>
-    <main class="main">
-      <div class="header">
+    <main class="ad-main">
+      <div class="ad-header">
         <h1>Dashboard</h1>
-        <p>Bienvenido al panel de administración</p>
+        <span id="userInfo" style="color:var(--ad-muted);font-size:13px;"></span>
       </div>
-      <div class="stats">
-        <div class="stat-card">
-          <h3>Total Productos</h3>
-          <div class="value">24</div>
-        </div>
-        <div class="stat-card">
-          <h3>Pedidos del Mes</h3>
-          <div class="value">18</div>
-        </div>
-        <div class="stat-card">
-          <h3>Ingresos del Mes</h3>
-          <div class="value">$4.2M</div>
-        </div>
-        <div class="stat-card">
-          <h3>Mensajes por WhatsApp</h3>
-          <div class="value">45</div>
-        </div>
+      <div class="ad-stats">
+        <div class="ad-stat"><h3>Total productos</h3><div class="value" id="statTotal">-</div></div>
+        <div class="ad-stat"><h3>Publicados</h3><div class="value" id="statPub">-</div></div>
+        <div class="ad-stat"><h3>Borradores</h3><div class="value" id="statDraft">-</div></div>
+        <div class="ad-stat"><h3>Archivados</h3><div class="value" id="statArch">-</div></div>
       </div>
-      <div class="card">
-        <h3>Últimos Pedidos</h3>
-        <table style="width: 100%; margin-top: 15px; border-collapse: collapse;">
-          <tr style="text-align: left; border-bottom: 1px solid #eee;">
-            <th style="padding: 10px;">ID</th>
-            <th style="padding: 10px;">Cliente</th>
-            <th style="padding: 10px;">Producto</th>
-            <th style="padding: 10px;">Estado</th>
-          </tr>
-          <tr>
-            <td style="padding: 10px;">#001</td>
-            <td style="padding: 10px;">Juan Pérez</td>
-            <td style="padding: 10px;">Marco de Roble</td>
-            <td style="padding: 10px;"><span style="color: green;">Completado</span></td>
-          </tr>
-          <tr>
-            <td style="padding: 10px;">#002</td>
-            <td style="padding: 10px;">María Gómez</td>
-            <td style="padding: 10px;">Repisa de Cedro</td>
-            <td style="padding: 10px;"><span style="color: orange;">Pendiente</span></td>
-          </tr>
+      <div class="ad-card">
+        <h2>Últimos productos</h2>
+        <table class="ad-table">
+          <thead><tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Estado</th></tr></thead>
+          <tbody id="recentProducts"></tbody>
         </table>
       </div>
     </main>
   </div>
+  <div id="adToast" class="ad-toast"></div>
+  <script src="./assets/js/admin.js"></script>
+  <script>
+    async function logout() {
+      await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+      location.href = 'login.html';
+    }
+    async function loadDashboard() {
+      const user = await checkAuth();
+      if (!user) return;
+      document.getElementById('userInfo').textContent = user.username + ' (' + user.role + ')';
+      const all = [];
+      for (const st of ['draft','published','archived']) {
+        const r = await fetch(API_BASE + '/api/productos/?estado=' + st, { credentials: 'include' });
+        if (r.ok) all.push(...await r.json());
+      }
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statPub').textContent = all.filter(p=>p.estado==='published').length;
+      document.getElementById('statDraft').textContent = all.filter(p=>p.estado==='draft').length;
+      document.getElementById('statArch').textContent = all.filter(p=>p.estado==='archived').length;
+      const recent = all.slice(0, 8);
+      document.getElementById('recentProducts').innerHTML = recent.map(p => `
+        <tr>
+          <td>${p.nombre}</td>
+          <td>${p.categoria}</td>
+          <td>${p.precio != null ? '$' + p.precio.toLocaleString() : '-'}</td>
+          <td>${badgeEstado(p.estado)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ad-muted)">Sin productos</td></tr>';
+    }
+    loadDashboard();
+  </script>
 </body>
 </html>

@@ -1,72 +1,50 @@
-# Documentación de API - Artemadera
+# Documentación de API — Vikingos
 
 ## Base URL
-```
-http://localhost:5000/api
-```
 
-## Endpoints de Productos
-
-### GET /productos
-Lista todos los productos activos.
-
-**Respuesta:**
-```json
-[
-  {
-    "id": 1,
-    "nombre": "Marco Decorativo Roble",
-    "descripcion": "Marco de roble macizo...",
-    "categoria": "marcos",
-    "precio": 120000,
-    "imagen": "...",
-    "madera": "roble",
-    "dimensiones": "30x40cm",
-    "stock": 10,
-    "activo": 1
-  }
-]
+```text
+http://localhost:5000/api   (desarrollo)
+https://tu-dominio.com/api  (producción)
 ```
 
-### GET /productos/{id}
-Obtiene un producto específico por ID.
+## Autenticación (panel admin)
 
-### POST /productos
-Crea un nuevo producto (requiere autenticación).
+- `POST /api/auth/login` — Body: `{ "username", "password" }`. Devuelve cookie de sesión.
+- `POST /api/auth/logout` — Cierra sesión (requiere auth).
+- `GET /api/auth/me` — Devuelve el usuario actual o 401.
 
----
+## Productos
 
-## Endpoints de Pedidos
+- `GET /api/productos/` — Lista productos publicados, activos y con precio.
+  Ordena destacados primero. Query: `?estado=draft|published|archived` (admin).
+- `GET /api/productos/<id>` — Detalle de un producto.
+- `POST /api/productos/` — Crear (requiere auth editor). Body: `{ nombre, categoria, descripcion, precio, materiales[], dimensiones, acabados[], imagen, galeria[], estado, destacado, demo, subcategoria, sku }`.
+- `PUT /api/productos/<id>` — Actualizar (requiere auth editor).
+- `DELETE /api/productos/<id>` — Eliminar (requiere auth admin).
+- `PATCH /api/productos/<id>/estado` — Body: `{ "estado": "draft|published|archived" }`. Para publicar se requiere precio e imagen.
 
-### GET /pedidos
-Lista todos los pedidos.
+## Categorías
 
-### POST /pedidos
-Crea un nuevo pedido.
+- `GET /api/categorias/` — Lista. Query: `?activo=1`.
+- `POST /api/categorias/` — Crear (requiere auth editor). Body: `{ slug, nombre, orden, activo, parent_id }`.
+- `PUT /api/categorias/<id>` — Actualizar (requiere auth editor).
+- `DELETE /api/categorias/<id>` — Eliminar (requiere auth admin).
 
-**Cuerpo de la solicitud:**
-```json
-{
-  "nombre": "Juan Pérez",
-  "telefono": "3001234567",
-  "email": "juan@email.com",
-  "total": 120000,
-  "notas": "Entregar en la tarde"
-}
-```
+## Configuración (banner)
 
-**Respuesta:**
-```json
-{
-  "id": 1,
-  "status": "created"
-}
-```
+- `GET /api/config/banner` — Devuelve `{ banner_titulo, banner_texto, banner_boton, banner_destino, banner_imagen, banner_activo }`.
+- `PUT /api/config/banner` — Actualizar (requiere auth editor). Body: campos del banner.
 
----
+## Subida de imágenes
 
-## Códigos de Estado
-- `200` - Éxito
-- `201` - Creado
-- `404` - No encontrado
-- `500` - Error del servidor
+- `POST /api/upload/` — Multipart `file`. Devuelve `{ "url": "..." }`. Requiere auth editor. Máximo 5 MB; formatos: jpg, png y webp.
+- `GET /api/upload/uploads/<filename>` — Sirve la imagen (solo almacenamiento local).
+
+## Pedidos
+
+- `GET /api/pedidos/` — Lista pedidos.
+- `POST /api/pedidos/` — Crear pedido. Body: `{ nombre, telefono, email, total, notas }`.
+
+## Códigos de estado
+
+`200` correcto · `201` creado · `400` datos inválidos · `401` no autenticado · `403` sin permisos · `404` no encontrado.

@@ -1,181 +1,207 @@
 /* ============================================
-   Artemadera — Catalogo.js
-   Portafolio de productos por categoría
+   Vikingos — Catálogo público
+   Productos, filtros, modal, carrito y WhatsApp.
    ============================================ */
 
-/* ── Estado ── */
 let productos = [];
+let categorias = [];
 let filtroCategoria = 'todos';
 let busqueda = '';
-let detalleProducto = null;
 let cart = [];
 
-/* ── Base de datos local ── */
+const CART_KEY = 'vikingos_cart';
+
+const CAT_ICONS = {
+  'muebles-flotantes': '🪑',
+  'muebles-personalizados': '🛠️',
+  'servicios': '🔧',
+  'decoracion': '🎨'
+};
+
 const DB = {
-  getProductos: () => {
-    const data = localStorage.getItem('artemadera_productos');
-    return data ? JSON.parse(data) : [];
-  },
-  saveProductos: (data) => {
-    localStorage.setItem('artemadera_productos', JSON.stringify(data));
-  },
   getCart: () => {
-    const data = localStorage.getItem('artemadera_cart');
-    return data ? JSON.parse(data) : [];
+    try {
+      const data = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return Array.isArray(data) ? data.map(_normalizarItem) : [];
+    } catch (e) {
+      return [];
+    }
   },
-  saveCart: (cartData) => {
-    localStorage.setItem('artemadera_cart', JSON.stringify(cartData));
-  }
+  saveCart: (data) => localStorage.setItem(CART_KEY, JSON.stringify(data))
 };
 
-/* ── Categorías ── */
-const CATEGORIAS = {
-  'muebles': {
-    nombre: 'Muebles y Home Office',
-    descripcion: 'Productividad',
-    icono: '💼',
-    productos: [
-      { id: 1, nombre: 'Escritorio Flotante Minimalista', precio: 280000, imagen: '', descripcion: 'Escritorio flotante con soporte oculto, acabado en roble.', dimensiones: '120x60cm', madera: 'roble' },
-      { id: 2, nombre: 'Soporte Elevador para Monitor', precio: 85000, imagen: '', descripcion: 'Soporte elevador regulable para monitor hasta 32"', dimensiones: '50x25cm', madera: 'pino' },
-      { id: 3, nombre: 'Organizador de Escritorio', precio: 65000, imagen: '', descripcion: 'Desk caddy con compartimentos para lápices y documentos.', dimensiones: '30x20cm', madera: 'cedro' },
-      { id: 4, nombre: 'Estante de Pared para Libros', precio: 120000, imagen: '', descripcion: 'Estante flotante para libros, capacidad 15kg.', dimensiones: '80x25cm', madera: 'roble' },
-      { id: 5, nombre: 'Base para Laptop Ventilada', precio: 55000, imagen: '', descripcion: 'Base ventilada con patas de madera.', dimensiones: '45x30cm', madera: 'pino' }
-    ]
-  },
-  'organizacion': {
-    nombre: 'Organización y Entrada',
-    descripcion: 'Bienvenida',
-    icono: '🚪',
-    productos: [
-      { id: 6, nombre: 'Consola de Entrada Esbelta', precio: 180000, imagen: '', descripcion: 'Consola slim para recibidor, 30cm de profundidad.', dimensiones: '90x30x80cm', madera: 'nogal' },
-      { id: 7, nombre: 'Organizador Mudroom Compacto', precio: 95000, imagen: '', descripcion: 'Organizador con ganchos y repisa para llaves.', dimensiones: '40x15cm', madera: 'cedro' },
-      { id: 8, nombre: 'Banca de Entrada con Almacenaje', precio: 220000, imagen: '', descripcion: 'Banca con cajón interno para zapatos.', dimensiones: '80x40x45cm', madera: 'roble' },
-      { id: 9, nombre: 'Llavero de Pared con Repisa', precio: 45000, imagen: '', descripcion: 'Llavero con repisa pequeña, ganchos ocultos.', dimensiones: '25x10cm', madera: 'pino' },
-      { id: 10, nombre: 'Perchero de Pared de Listones', precio: 75000, imagen: '', descripcion: 'Perchero con 5 ganchos de listón.', dimensiones: '60x10cm', madera: 'pino' }
-    ]
-  },
-  'decoracion': {
-    nombre: 'Decoración y Arte',
-    descripcion: 'El Detalle',
-    icono: '🎨',
-    productos: [
-      { id: 11, nombre: 'Espejos Decorativos', precio: 150000, imagen: '', descripcion: 'Marco de madera con espejo biselado.', dimensiones: '60x80cm', madera: 'nogal' },
-      { id: 12, nombre: 'Cuadros Artesanales', precio: 85000, imagen: '', descripcion: 'Retazos de madera formando arte abstracto.', dimensiones: '40x40cm', madera: 'varios' },
-      { id: 13, nombre: 'Repisas Híbridas de Diseño', precio: 95000, imagen: '', descripcion: 'Repisa con diseño geométrico.', dimensiones: '60x20cm', madera: 'cedro' },
-      { id: 14, nombre: 'Reloj de Pared en Madera Sólida', precio: 110000, imagen: '', descripcion: 'Reloj con números tallados.', dimensiones: '40cm diam', madera: 'roble' },
-      { id: 15, nombre: 'Set de Portavasos Geométricos', precio: 45000, imagen: '', descripcion: 'Set de 4 portavasos con patrón.', dimensiones: '10x10x5cm', madera: 'nogal' }
-    ]
-  }
-};
+function _normalizarItem(item) {
+  return {
+    id: item.id != null ? item.id : item.producto_id,
+    name: item.name || item.nombre || 'Producto',
+    price: Number(item.price != null ? item.price : (item.precio || 0)),
+    sku: item.sku || '',
+    image: item.image || item.imagen || '',
+    emoji: item.emoji || '🪑',
+    qty: Number(item.qty || item.cantidad || 1)
+  };
+}
 
-/* ── Cargar productos desde la fuente única (data.js) ── */
-function _cargarProductos() {
-  if (window.PRODUCTS && window.PRODUCTS.length) {
-    const catMap = { 'Muebles':'muebles', 'Organización':'organizacion', 'Organizacion':'organizacion', 'Decoración':'decoracion', 'Decoracion':'decoracion' };
-    const catNames = { 'muebles':'Muebles y Home Office', 'organizacion':'Organización y Entrada', 'decoracion':'Decoración y Arte' };
-    const catIcons = { 'muebles':'💼', 'organizacion':'🚪', 'decoracion':'🎨' };
-    Object.keys(catNames).forEach(k => {
-      if (!CATEGORIAS[k]) CATEGORIAS[k] = { nombre: catNames[k], descripcion: '', icono: catIcons[k], productos: [] };
-      else CATEGORIAS[k].productos = [];
-    });
-    const todos = [];
-    window.PRODUCTS.forEach(prod => {
-      const key = catMap[prod.category] || 'muebles';
-      const p = {
-        id: prod.id,
-        nombre: prod.name,
-        precio: prod.price,
-        imagen: prod.image || '',
-        descripcion: prod.desc,
-        dimensiones: (prod.sizes && prod.sizes[0]) || '',
-        madera: prod.wood || '',
-        categoria: key,
-        categoriaNombre: CATEGORIAS[key].nombre,
-        activo: true
-      };
-      CATEGORIAS[key].productos.push(p);
-      todos.push(p);
-    });
-    return todos;
-  }
-  const todos = [];
-  Object.keys(CATEGORIAS).forEach(catKey => {
-    const cat = CATEGORIAS[catKey];
-    cat.productos.forEach(prod => {
-      todos.push({
-        ...prod,
-        categoria: catKey,
-        categoriaNombre: cat.nombre,
-        activo: true
-      });
-    });
+function _normalizarProducto(p) {
+  const np = window.normalizeProduct ? window.normalizeProduct(p) : p;
+  return {
+    id: np.id,
+    sku: np.sku || ('VK-' + String(np.id).padStart(3, '0')),
+    nombre: np.name || '',
+    precio: np.price,
+    imagen: np.image || '',
+    galeria: np.gallery || [],
+    descripcion: np.description || np.desc || '',
+    dimensiones: np.dimensions || '',
+    madera: (np.materials && np.materials[0]) || '',
+    materiales: np.materials || [],
+    acabados: np.finishes || [],
+    categoria: np.category || '',
+    categoriaNombre: '',
+    demo: !!np.demo,
+    status: np.status || 'draft'
+  };
+}
+
+function _esPublico(p) {
+  if (!p || p.status !== 'published') return false;
+  if (p.precio == null) return false;
+  if ((window.SITE_CONFIG || {}).hideDemo && p.demo) return false;
+  return true;
+}
+
+async function _cargarCategoriasAsync() {
+  const API_BASE = window.API_BASE || '';
+  try {
+    const res = await fetch(API_BASE + '/api/categorias/?activo=1&_t=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        categorias = data.map(c => ({
+          id: c.slug,
+          nombre: c.nombre,
+          icono: CAT_ICONS[c.slug] || '📦'
+        }));
+        return;
+      }
+    }
+  } catch (e) { /* fallback */ }
+
+  categorias = (window.CATEGORIES || []).map(c => ({
+    id: c.id,
+    nombre: c.name,
+    icono: CAT_ICONS[c.id] || '📦'
+  }));
+}
+
+async function _cargarProductosAsync() {
+  const API_BASE = window.API_BASE || '';
+  try {
+    const res = await fetch(API_BASE + '/api/productos/?_t=' + Date.now(), { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        productos = data.map(_normalizarProducto).filter(_esPublico);
+        _completarCategorias();
+        return;
+      }
+    }
+  } catch (e) { /* fallback a data.js */ }
+
+  productos = (window.PRODUCTS || []).map(_normalizarProducto).filter(_esPublico);
+  _completarCategorias();
+}
+
+function _completarCategorias() {
+  productos.forEach(p => {
+    let cat = categorias.find(c => c.id === p.categoria);
+    if (!cat) {
+      cat = { id: p.categoria, nombre: p.categoria || 'Sin categoría', icono: '📦' };
+      categorias.push(cat);
+    }
+    p.categoriaNombre = cat.nombre;
   });
-  return todos;
+}
+
+function _icono(catId) {
+  const cat = categorias.find(c => c.id === catId);
+  return cat ? cat.icono : '📦';
+}
+
+function _nombreCategoria(catId) {
+  const cat = categorias.find(c => c.id === catId);
+  return cat ? cat.nombre : (catId || 'Sin categoría');
 }
 
 /* ── Inicializar ── */
-document.addEventListener('DOMContentLoaded', () => {
-  productos = _cargarProductos();
+document.addEventListener('DOMContentLoaded', async () => {
   cart = DB.getCart();
+  await _cargarCategoriasAsync();
+  await _cargarProductosAsync();
   _construirCategorias();
-  _actualizarCarrito();
+  _actualizarBadge();
   render();
+  renderCarrito();
+
+  const params = new URLSearchParams(location.search);
+  const pid = params.get('product') || params.get('p');
+  if (pid) {
+    const id = parseInt(pid, 10);
+    if (!isNaN(id) && productos.some(x => x.id === id)) {
+      setTimeout(() => verDetalle(id), 250);
+    }
+  }
 });
 
-/* ── Construir filtros de categoría ── */
+/* ── Filtros de categoría ── */
 function _construirCategorias() {
   const cont = document.getElementById('cats');
   if (!cont) return;
-
-  const cats = Object.keys(CATEGORIAS);
+  const activas = categorias.filter(c => productos.some(p => p.categoria === c.id));
   cont.innerHTML = `
     <button class="cat-btn active" onclick="setFiltro('todos', event)">Todos</button>
-    ${cats.map(c => `
-      <button class="cat-btn" onclick="setFiltro('${c}', event)">
-        ${CATEGORIAS[c].icono} ${CATEGORIAS[c].nombre}
-      </button>
+    ${activas.map(c => `
+      <button class="cat-btn" onclick="setFiltro('${c.id}', event)">${c.icono} ${c.nombre}</button>
     `).join('')}
   `;
 }
 
-/* ── Filtrar por categoría ── */
 function setFiltro(cat, ev) {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  const btn = ev ? ev.target : (window.event ? window.event.target : null);
+  const btn = ev ? ev.target.closest('.cat-btn') : null;
   if (btn) btn.classList.add('active');
   filtroCategoria = cat;
   render();
 }
 
-/* ── Buscador ── */
 function buscarProducto(query) {
-  busqueda = query.toLowerCase().trim();
+  busqueda = (query || '').toLowerCase().trim();
   render();
 }
 
-/* ── Filtrar productos ── */
 function _filtrados() {
   let lista = [...productos];
-
   if (filtroCategoria !== 'todos') {
     lista = lista.filter(p => p.categoria === filtroCategoria);
   }
-
   if (busqueda) {
     lista = lista.filter(p =>
-      p.nombre.toLowerCase().includes(busqueda) ||
-      p.descripcion.toLowerCase().includes(busqueda) ||
-      p.madera.toLowerCase().includes(busqueda)
+      (p.nombre || '').toLowerCase().includes(busqueda) ||
+      (p.descripcion || '').toLowerCase().includes(busqueda) ||
+      (p.madera || '').toLowerCase().includes(busqueda) ||
+      (p.sku || '').toLowerCase().includes(busqueda)
     );
   }
-
   return lista;
 }
 
-/* ── Render ── */
+function _formatearPrecio(n) {
+  return '$' + Number(n || 0).toLocaleString('es-CO');
+}
+
+/* ── Render del catálogo ── */
 function render() {
-  const lista = _filtrados();
-  _renderGrid(lista);
+  _renderGrid(_filtrados());
   _actualizarBadge();
 }
 
@@ -184,205 +210,277 @@ function _renderGrid(lista) {
   if (!cont) return;
 
   if (lista.length === 0) {
-    cont.innerHTML = '<div class="empty">No se encontraron productos</div>';
+    cont.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <h3>Estamos preparando nuevas piezas</h3>
+        <p>Muy pronto encontrarás aquí nuestros muebles y detalles en madera. Escríbenos para cotizar algo a medida.</p>
+        <button class="btn-primary" onclick="openWhatsApp('Hola Vikingos! Quiero cotizar un mueble a medida.')">Cotizar por WhatsApp</button>
+      </div>
+    `;
     return;
   }
 
   cont.innerHTML = lista.map(p => `
-    <div class="prod-card" onclick="verDetalle(${p.id})">
+    <article class="prod-card" onclick="verDetalle(${p.id})">
       <div class="prod-img">
-        ${p.imagen ? `<img src="${p.imagen}" alt="${p.nombre}"/>` : `<span class="prod-ph">${CATEGORIAS[p.categoria].icono}</span>`}
+        ${p.imagen
+          ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy">`
+          : `<span class="prod-ph">${_icono(p.categoria)}</span>`}
+        ${p.demo && (window.SITE_CONFIG || {}).showDemoBadge !== false
+          ? '<span class="badge badge-demo" style="position:absolute;top:10px;left:10px;">Demo</span>' : ''}
       </div>
       <div class="prod-body">
-        <div class="prod-cat">${CATEGORIAS[p.categoria].icono}</div>
+        <div class="prod-cat">${_icono(p.categoria)} ${p.categoriaNombre}</div>
         <div class="prod-name">${p.nombre}</div>
-        <div class="prod-madera">${p.madera}</div>
-        <div class="prod-price">$${p.precio.toLocaleString()}</div>
+        <div class="prod-madera">${p.madera || 'Madera seleccionada'} · ${p.sku}</div>
+        <div class="prod-price">${_formatearPrecio(p.precio)}</div>
         <button class="prod-btn" onclick="event.stopPropagation();agregarCarrito(${p.id})">
-          <i class="fas fa-shopping-bag"></i> Agregar
+          <i class="fas fa-shopping-bag"></i> Agregar al carrito
         </button>
       </div>
-    </div>
+    </article>
   `).join('');
 }
 
-function _actualizarBadge() {
-  const badge = document.getElementById('cartBadge');
-  if (badge) badge.textContent = cart.length;
-}
-
-/* ── Ver detalle ── */
+/* ── Modal de producto ── */
 function verDetalle(id) {
   const prod = productos.find(p => p.id === id);
   if (!prod) return;
 
   const modal = document.getElementById('productModal');
-  const pmImg = document.getElementById('pmImg');
-  const pmBody = document.getElementById('pmBody');
+  if (!modal) return;
 
-  if (modal && pmImg && pmBody) {
-    pmImg.innerHTML = prod.imagen ? `<img src="${prod.imagen}"/>` : `<span style="font-size:60px;">${CATEGORIAS[prod.categoria].icono}</span>`;
-    pmBody.innerHTML = `
-      <h2>${prod.nombre}</h2>
-      <p class="prod-cat">${CATEGORIAS[prod.categoria].icono} ${prod.categoriaNombre}</p>
-      <p class="prod-madera">Madera: ${prod.madera}</p>
-      <p class="prod-dim">Dimensiones: ${prod.dimensiones}</p>
-      <p class="prod-desc">${prod.descripcion}</p>
-      <div class="prod-price-lg">$${prod.precio.toLocaleString()}</div>
-      <button class="btn-quote-wa" onclick="agregarCarrito(${prod.id}); closeProductModal();">
-        <i class="fas fa-shopping-bag"></i> Agregar al carrito
-      </button>
-    `;
-    modal.style.display = 'flex';
-  }
+  const waNumber = (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
+  const storeName = (window.SITE_CONFIG && window.SITE_CONFIG.storeName) || 'Vikingos';
+  const waMsg = encodeURIComponent(`Hola ${storeName}! 👋 Me interesa el producto: ${prod.nombre} (Código: ${prod.sku}). ¿Me pueden dar más información?`);
+  const imgHtml = prod.imagen
+    ? `<img src="${prod.imagen}" alt="${prod.nombre}">`
+    : `<span style="font-size:64px;">${_icono(prod.categoria)}</span>`;
+  const demoBadge = (prod.demo && (window.SITE_CONFIG || {}).showDemoBadge !== false)
+    ? '<span class="badge badge-demo" style="position:static;display:inline-block;margin-bottom:8px;">Demo</span>'
+    : '';
+  const materiales = prod.materiales && prod.materiales.length
+    ? `<p class="prod-madera"><strong>Materiales:</strong> ${prod.materiales.join(', ')}</p>` : '';
+  const acabados = prod.acabados && prod.acabados.length
+    ? `<p class="prod-madera"><strong>Acabados:</strong> ${prod.acabados.join(', ')}</p>` : '';
+  const dimensiones = prod.dimensiones
+    ? `<p class="prod-dim"><strong>Medidas:</strong> ${prod.dimensiones}</p>` : '';
+
+  modal.innerHTML = `
+    <div class="modal-bg open" id="pmOverlay" style="display:flex;" onclick="if(event.target===this) closeProductModal();">
+      <div class="pmodal" style="position:relative;">
+        <button class="pm-close" onclick="closeProductModal()" aria-label="Cerrar">×</button>
+        <div class="pm-img">${imgHtml}</div>
+        <div class="pm-body">
+          ${demoBadge}
+          <p class="pm-cat">${_icono(prod.categoria)} ${prod.categoriaNombre}</p>
+          <h2 class="pm-name">${prod.nombre}</h2>
+          <p class="pm-code">Código: ${prod.sku}</p>
+          <p class="pm-price">${_formatearPrecio(prod.precio)}</p>
+          ${prod.descripcion ? `<p class="pm-desc">${prod.descripcion}</p>` : ''}
+          ${materiales}
+          ${dimensiones}
+          ${acabados}
+          <div class="pm-actions">
+            <a class="btn-wa-full" href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" rel="noopener">
+              <i class="fab fa-whatsapp"></i> Consultar por WhatsApp
+            </a>
+            <button class="btn-addcart-full" onclick="agregarCarrito(${prod.id}); closeProductModal();">
+              <i class="fas fa-shopping-bag"></i> Agregar al carrito
+            </button>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn-share-full" onclick="shareCatalogoProduct(${prod.id})">
+              🔗 Compartir enlace
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.style.display = 'block';
+  try { history.replaceState(null, '', `?product=${prod.id}`); } catch (e) {}
 }
 
 function closeProductModal() {
   const modal = document.getElementById('productModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) { modal.innerHTML = ''; modal.style.display = 'none'; }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+}
+
+function shareCatalogoProduct(id) {
+  const prod = productos.find(x => x.id === id);
+  const url = `${location.origin}${location.pathname}?product=${id}`;
+  if (navigator.share) {
+    navigator.share({ title: (prod && prod.nombre) || 'Vikingos', url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url)
+      .then(() => mostrarToast('Enlace copiado al portapapeles ✓'))
+      .catch(() => mostrarToast('No se pudo copiar el enlace'));
+  } else {
+    window.prompt('Copia este enlace:', url);
+  }
 }
 
 /* ── Carrito ── */
+function _guardarCarrito() {
+  DB.saveCart(cart);
+  _actualizarBadge();
+  try { window.dispatchEvent(new CustomEvent('vikingos:cart-updated')); } catch (e) {}
+}
+
+function _actualizarBadge() {
+  const total = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+  const badge = document.getElementById('cartBadge');
+  if (badge) {
+    badge.textContent = total;
+    badge.classList.toggle('visible', total > 0);
+    badge.classList.toggle('vis', total > 0);
+  }
+}
+
 function agregarCarrito(id) {
   const prod = productos.find(p => p.id === id);
   if (!prod) return;
-
-  cart.push(prod);
-  DB.saveCart(cart);
-  _actualizarBadge();
+  const existing = cart.find(item => item.id === id);
+  if (existing) {
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    cart.push({
+      id: prod.id,
+      name: prod.nombre,
+      price: prod.precio,
+      sku: prod.sku,
+      image: prod.imagen,
+      emoji: _icono(prod.categoria),
+      qty: 1
+    });
+  }
+  _guardarCarrito();
   mostrarToast(`${prod.nombre} agregado al carrito`);
 }
 
-function eliminarDelCarrito(index) {
-  cart.splice(index, 1);
-  DB.saveCart(cart);
-  _actualizarBadge();
+function cambiarCantidad(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty = (item.qty || 1) + delta;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  _guardarCarrito();
   renderCarrito();
+}
+
+function eliminarDelCarrito(id) {
+  cart = cart.filter(x => x.id !== id);
+  _guardarCarrito();
+  renderCarrito();
+}
+
+function vaciarCarrito() {
+  if (!cart.length) return;
+  if (!confirm('¿Vaciar el carrito?')) return;
+  cart = [];
+  _guardarCarrito();
+  renderCarrito();
+}
+
+function _totalCarrito() {
+  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 }
 
 function renderCarrito() {
   const cont = document.getElementById('cpBody');
+  const summary = document.getElementById('cpSummary');
   if (!cont) return;
 
   if (cart.length === 0) {
-    cont.innerHTML = '<div class="empty">Tu carrito está vacío</div>';
+    cont.innerHTML = `
+      <div class="empty-state">
+        <h3>Tu carrito está vacío</h3>
+        <p>Explora el catálogo y añade las piezas que te gusten. La cotización se envía por WhatsApp.</p>
+        <a class="btn-primary" href="productos.html">Ver productos</a>
+      </div>
+    `;
+    if (summary) summary.innerHTML = '';
     return;
   }
 
-  let total = 0;
-  cont.innerHTML = cart.map((p, i) => {
-    total += p.precio;
-    return `
-      <div class="cp-item">
-        <div class="cp-item-info">
-          <div class="cp-item-name">${p.nombre}</div>
-          <div class="cp-item-detail">${p.madera} · ${p.dimensiones}</div>
+  cont.innerHTML = cart.map(item => `
+    <div class="cart-page-item">
+      <div class="cart-item-img">${item.image ? `<img src="${item.image}" alt="${item.name}">` : (item.emoji || '🪑')}</div>
+      <div class="cart-page-item-info">
+        <div class="cart-page-item-name">${item.name}</div>
+        <div class="cart-page-item-code">Código: ${item.sku || item.id}</div>
+        <div class="cart-item-actions">
+          <button class="qty-btn" onclick="cambiarCantidad(${item.id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="cambiarCantidad(${item.id},1)">+</button>
+          <button class="btn-remove" onclick="eliminarDelCarrito(${item.id})">Quitar</button>
         </div>
-        <div class="cp-item-price">$${p.precio.toLocaleString()}</div>
-        <button class="cp-remove" onclick="eliminarDelCarrito(${i})">✕</button>
+      </div>
+      <div class="cart-page-item-price">${_formatearPrecio(item.price * item.qty)}</div>
+    </div>
+  `).join('');
+
+  if (summary) {
+    const total = _totalCarrito();
+    summary.innerHTML = `
+      <div class="cart-page-summary">
+        <div class="cart-summary">
+          <div class="summary-row"><span>Subtotal</span><span>${_formatearPrecio(total)}</span></div>
+          <div class="summary-row"><span>Envío</span><span style="color:var(--success);font-weight:500">A coordinar ✓</span></div>
+        </div>
+        <div class="summary-total"><span>Total</span><span>${_formatearPrecio(total)}</span></div>
+        <div class="cart-page-actions">
+          <button class="btn-whatsapp" onclick="checkout()">
+            <i class="fab fa-whatsapp" style="font-size:20px"></i> Pedir por WhatsApp
+          </button>
+          <button class="btn-ghost" onclick="vaciarCarrito()">Vaciar carrito</button>
+          <a class="btn-ghost" href="productos.html">← Seguir comprando</a>
+        </div>
       </div>
     `;
-  }).join('');
-
-  const totalEl = document.getElementById('cpTotal');
-  if (totalEl) totalEl.textContent = `$${total.toLocaleString()}`;
-}
-
-function _actualizarCarrito() {
-  renderCarrito();
+  }
 }
 
 /* ── Checkout por WhatsApp ── */
 function checkout() {
-  if (cart.length === 0) {
+  if (!cart.length) {
     mostrarToast('El carrito está vacío');
     return;
   }
-
-  let msg = 'Hola, quiero comprar los siguientes productos:%0A';
-  let total = 0;
-  cart.forEach(p => {
-    msg += `- ${p.nombre} (${p.madera}): $${p.precio.toLocaleString()}%0A`;
-    total += p.precio;
+  const total = _totalCarrito();
+  let msg = `Hola Vikingos! 👋 Quiero cotizar el siguiente pedido:\n\n`;
+  cart.forEach(item => {
+    const code = item.sku ? ` (Código: ${item.sku})` : '';
+    msg += `▪ ${item.name}${code} x${item.qty} = ${_formatearPrecio(item.price * item.qty)}\n`;
   });
-  msg += `%0ATotal: $${total.toLocaleString()}`;
+  msg += `\n💰 *Total: ${_formatearPrecio(total)}*`;
+  openWhatsApp(msg);
+}
 
-  window.open(`https://wa.me/573007354244?text=${msg}`, '_blank');
+function openWhatsApp(msg) {
+  const number = (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 /* ── Toast ── */
+let _toastTimer;
 function mostrarToast(mensaje) {
-  const toast = document.getElementById('toast');
-  if (toast) {
-    toast.textContent = mensaje;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'toast';
+    document.body.appendChild(toast);
   }
+  toast.textContent = mensaje;
+  toast.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-/* ── Abrir/cerrar carrito ── */
+/* ── Carrito desde el header (redirige a la página del carrito) ── */
 function openCart() {
-  const panel = document.getElementById('cartPanel');
-  const overlay = document.getElementById('cartOverlay');
-  if (panel && overlay) {
-    panel.classList.add('open');
-    overlay.classList.add('open');
-  }
+  location.href = 'carrito.html';
 }
-
-function closeCart() {
-  const panel = document.getElementById('cartPanel');
-  const overlay = document.getElementById('cartOverlay');
-  if (panel && overlay) {
-    panel.classList.remove('open');
-    overlay.classList.remove('open');
-  }
-}
-
-/* ── Toggle menú mobile ── */
-function toggleMenu() {
-  const menu = document.getElementById('mobileMenu');
-  if (menu) menu.classList.toggle('open');
-}
-
-/* ── Cotizador ── */
-function calcQuote() {
-  const pieza = document.getElementById('qPieza')?.value;
-  const madera = document.getElementById('qMadera')?.value;
-  const ancho = parseInt(document.getElementById('qAncho')?.value) || 0;
-  const alto = parseInt(document.getElementById('qAlto')?.value) || 0;
-
-  if (!pieza || !madera || !ancho || !alto) return;
-
-  let basePrice = 0;
-  const preciosBase = {
-    'marco': 45000,
-    'repisa': 65000,
-    'bandeja': 35000,
-    'portallaves': 25000,
-    'mesa': 150000,
-    'personalizado': 80000
-  };
-  basePrice = preciosBase[pieza] || 50000;
-
-  const multiplicadoresMadera = { 'pino': 1, 'cedro': 1.4, 'nogal': 1.8, 'roble': 2.2 };
-  const multMadera = multiplicadoresMadera[madera] || 1;
-
-  const area = (ancho * alto) / 10000;
-  const precio = Math.round(basePrice * multMadera * area);
-
-  const priceEl = document.getElementById('qrPrice');
-  if (priceEl) priceEl.textContent = `$${precio.toLocaleString()}`;
-}
-
-function sendQuoteWa() {
-  const pieza = document.getElementById('qPieza')?.value || '';
-  const madera = document.getElementById('qMadera')?.value || '';
-  const ancho = document.getElementById('qAncho')?.value || '';
-  const alto = document.getElementById('qAlto')?.value || '';
-  const precio = document.getElementById('qrPrice')?.textContent || '';
-
-  const msg = `Hola, quiero cotizar:%0A- Pieza: ${pieza}%0A- Madera: ${madera}%0A- Dimensiones: ${ancho}x${alto}cm%0A- Precio estimado: ${precio}`;
-
-  window.open(`https://wa.me/573007354244?text=${msg}`, '_blank');
-}
+function closeCart() {}

@@ -1,100 +1,118 @@
-# Artemadera — Tienda Virtual
+# Vikingos — Tienda virtual
 
-Tienda virtual de piezas artesanales en madera, desarrollada con una arquitectura moderna para facilitar el crecimiento y escalabilidad del proyecto.
+Catálogo de carpintería, diseño y funcionalidad. Incluye sitio público, carrito
+con cotización por WhatsApp y panel de administración con autenticación.
 
-## Estructura del Proyecto
+## Stack
 
-```
-tienda-virtual/
-├── frontend/               # Interfaz visual (HTML/CSS/JS)
-│   ├── assets/
-│   │   ├── css/         # Estilos
-│   │   ├── js/         # Scripts
-│   │   ├── img/        # Imágenes
-│   │   └── icons/      # Iconos
-│   ├── components/     # Componentes reutilizables
-│   ├── index.html      # Página principal
-│   ├── productos.html # Catálogo
-│   ├── carrito.html   # Carrito de compras
-│   └── contacto.html # Contacto
-│
-├── backend/              # API (Flask)
-│   ├── app/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   ├── services/
-│   │   └── routes/
-│   ├── config/
-│   │   └── database.py
-│   ├── utils/
-│   └── main.py         # Punto de entrada
-│
-├── database/            # Base de datos
-│   └── schema.sql
-│
-├── admin/               # Panel de administración
-│   ├── index.html
-│   └── productos.html
-│
-└── docs/
-    └── arquitectura.md
-```
+- **Frontend:** HTML, CSS y JavaScript vanilla.
+- **Backend:** Flask + Flask-Login + Flask-CORS.
+- **Base de datos:** SQLite en desarrollo. La estructura está preparada para
+  migrar a PostgreSQL/Supabase o Neon.
+- **Imágenes:** archivos locales en `backend/uploads/` (Cloudinary opcional).
 
-## Tecnologías
+## Inicio rápido (Windows)
 
-- **Frontend**: HTML5, CSS3, JavaScript vanilla
-- **Backend**: Flask (Python)
-- **Base de datos**: SQLite
-- **WhatsApp**: Integración para pedidos
+Se necesitan **dos terminales**.
 
-## Instalación
+### 1. Backend
 
-```bash
-# 1. Crear entorno virtual
-python -m venv venv
-source venv/Scripts/activate  # Windows
-# source venv/bin/activate   # Linux/Mac
-
-# 2. Instalar dependencias
-pip install -r requirements.txt
-
-# 3. (Opcional) Cargar datos de ejemplo en la BD
-# python -c "import sqlite3,pathlib; c=sqlite3.connect('database/artemadera.db'); c.executescript(pathlib.Path('database/seed.sql').read_text()); c.commit(); c.close()"
-
-# 4. Ejecutar
+```powershell
 cd backend
+python -m pip install -r ..\requirements.txt
 python main.py
 ```
 
-## Características
+La API queda en `http://localhost:5000`.
 
-- Catálogo de productos en madera
-- Cotizador personalizado
-- Carrito de compras
-- Pedidos por WhatsApp
-- Panel de administración
-- Diseño responsive
+### 2. Frontend
 
-## Contacto
+Desde la raíz del proyecto:
 
-- WhatsApp: +57 300 735 4244
-- Email: hola@artemadera.co
-- Medellín, Colombia
-## Despliegue (catalogo estatico)
+```powershell
+python -m http.server 8010
+```
 
-El catalogo no necesita backend. Publica solo la carpeta rontend/:
+Abre:
 
-### Netlify (recomendado, gratis)
-1. Crea cuenta en https://netlify.com
-2. Add new site -> Deploy manually -> arrastra la carpeta rontend/.
-3. Obtienes una URL publica en segundos. 
-etlify.toml ya configura el directorio.
+- Tienda: `http://localhost:8010/frontend/index.html`
+- Catálogo: `http://localhost:8010/frontend/pages/productos.html`
+- Admin: `http://localhost:8010/admin/login.html`
 
-### Vercel (gratis)
-1. Crea cuenta en https://vercel.com
-2. New Project -> importa el repo o sube la carpeta rontend/.
-3. ercel.json ya configura el directorio de salida.
+Credenciales iniciales del panel:
 
-### GitHub Pages (gratis)
-1. Crea una rama gh-pages con solo el contenido de rontend/.
-2. Settings -> Pages -> Source: gh-pages branch.
+- Usuario: `admin`
+- Contraseña: `admin123`
+
+> Cambia la contraseña antes de publicar el sitio en internet.
+
+## Qué incluye
+
+- Catálogo público con productos publicados, filtros por categoría, búsqueda,
+  modal de detalle y enlaces compartibles (`?product=ID`).
+- Carrito persistente en `localStorage`; el pedido se envía por WhatsApp con
+  nombre, código y precio de cada producto.
+- Panel admin con login, dashboard, CRUD de productos, categorías, banner
+  editable y subida de imágenes.
+- Productos demo ocultos del catálogo público mediante `hideDemo`.
+- Identidad visual Vikingos: azul `#0F172A`, ámbar `#D97706`, dorado `#F59E0B`.
+- Datos iniciales: 4 categorías y 12 productos publicados, cargados una sola vez.
+
+## Cómo funciona la conexión con la API
+
+`frontend/assets/js/data.js` y `admin/assets/js/admin.js` detectan el entorno:
+
+- En desarrollo (`:8010`, `:5501` o `:3000`) llaman a
+  `http://<mismo-host>:5000`.
+- En producción usan rutas relativas, salvo que se defina `window.API_BASE`.
+
+Si abres el sitio desde otro equipo de la red local, usa la IP del equipo que
+ejecuta el backend. Por ejemplo:
+
+```text
+http://192.168.0.122:8010/frontend/index.html
+```
+
+La API responderá en `http://192.168.0.122:5000`. En desarrollo, CORS permite
+`localhost`, `127.0.0.1` y rangos de red privada (`192.168.x.x`, `10.x.x.x`,
+`172.16.x.x`–`172.31.x.x`).
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` en la raíz si necesitas cambiar valores:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+- `SECRET_KEY`: clave de sesión de Flask. Obligatoria en producción.
+- `ADMIN_USER` / `ADMIN_PASSWORD`: credenciales del administrador inicial.
+- `ALLOWED_ORIGINS`: orígenes permitidos por CORS, separados por coma.
+- `FLASK_DEBUG`: `1` para desarrollo, `0` para producción.
+- `STORAGE_BACKEND`: `local` (por defecto) o `cloudinary`.
+- `CLOUDINARY_*`: credenciales si se usa Cloudinary.
+- `SESSION_COOKIE_SAMESITE` y `SESSION_COOKIE_SECURE`: ajustes de cookie para
+  producción con frontend y API en dominios distintos.
+
+## Estructura
+
+```text
+frontend/         Sitio público
+  assets/         CSS, JS, logos e imágenes
+  components/     Header y footer compartidos
+  pages/          Catálogo, carrito y contacto
+admin/            Panel de administración
+backend/          API Flask
+  app/            Controladores, modelos y servicios
+  uploads/        Imágenes subidas (no se versionan)
+database/         schema.sql y base SQLite local
+docs/             Documentación técnica
+```
+
+## Notas
+
+- La base de datos se crea y actualiza al iniciar `backend/main.py`.
+- Los productos solo aparecen en el catálogo público si están `published`,
+  activos y tienen precio. Para publicar desde el admin también se exige imagen.
+- El sitio **no procesa pagos**: el checkout abre una conversación de WhatsApp.
+- No se ha desplegado en ningún servicio todavía.

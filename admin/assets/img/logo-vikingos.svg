@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 104" role="img" aria-label="Vikingos — Carpintería, diseño y funcionalidad">
+  <g>
+    <path d="M52 5 91 27.5v45L52 95 13 72.5v-45Z" fill="#0F172A"/>
+    <path d="M31 33.5 52 72l21-38.5" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="26" y="52" width="52" height="7" rx="1" fill="#D97706"/>
+  </g>
+  <text x="110" y="54" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#0F172A" letter-spacing="2.2">VIKINGOS</text>
+  <text x="112" y="79" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.55" fill="#D97706">CARPINTERÍA · DISEÑO · FUNCIONALIDAD</text>
+</svg>

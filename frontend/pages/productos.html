@@ -3,35 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Catálogo completo de muebles y decoración en madera — Vikingos.">
+  <meta name="description" content="Catálogo completo de muebles, servicios y decoración en madera — Vikingos. Cotiza por WhatsApp.">
   <meta property="og:title" content="Catálogo — Vikingos">
   <meta property="og:description" content="Muebles y decoración en madera artesanal. Cotiza por WhatsApp.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <title>Todos los Productos — Vikingos</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../assets/css/estilos.css">
   <link rel="stylesheet" href="../assets/css/catalogo.css">
 </head>
 <body>
   <div id="navbar"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <p class="eyebrow">Catálogo completo</p>
+      <h1>Piezas en madera para espacios con carácter.</h1>
+      <p>Muebles flotantes, diseños a medida, servicios de instalación y decoración. Si buscas algo especial, lo hacemos contigo.</p>
+    </div>
+  </section>
+
   <section class="store" id="tienda">
     <div class="section-head">
-      <p class="section-tag">Catálogo completo</p>
-      <h2 class="section-title">Todos nuestros productos</h2>
+      <p class="section-tag">Hecho en Medellín</p>
+      <h2 class="section-title">Nuestros <span>productos</span></h2>
+      <p class="section-subtitle">Filtra por categoría o busca por nombre y código. Cada cotización se envía por WhatsApp.</p>
+    </div>
+    <div class="catalog-search">
+      <i class="fas fa-search"></i>
+      <input type="search" id="catalogSearch" placeholder="Buscar por nombre o código..." oninput="buscarProducto(this.value)" aria-label="Buscar productos">
     </div>
     <div class="cats" id="cats"></div>
     <div class="grid" id="grid"></div>
   </section>
-  <div id="cartOverlay"></div>
-  <div id="cartPanel"></div>
+
   <div id="productModal"></div>
-  <a class="wa-float" href="https://wa.me/573007354244?text=Hola%2C%20me%20interesa%20una%20pieza%20de%20madera%20🪵" target="_blank">
+
+  <a class="wa-float" href="https://wa.me/573224502005?text=Hola%20Vikingos!%20Me%20interesa%20una%20pieza%20en%20madera." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
     <i class="fab fa-whatsapp"></i>
   </a>
+
   <div id="footer"></div>
-  <script src="../assets/js/data.js"></script>
-  <script src="../assets/js/catalogo.js"></script>
+
+  <script src="../assets/js/data.js?v=6"></script>
+  <script src="../assets/js/components.js?v=6"></script>
+  <script src="../assets/js/catalogo.js?v=6"></script>
 </body>
 </html>

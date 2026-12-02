@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categorías — Vikingos Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/img/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="./assets/css/admin.css">
+</head>
+<body>
+  <div class="ad-layout">
+    <aside class="ad-sidebar">
+      <a class="ad-brand" href="index.html" aria-label="Vikingos Admin">
+        <img src="./assets/img/logo-vikingos-light.svg" alt="Vikingos">
+      </a>
+      <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="productos.html"><i class="fas fa-box"></i> Productos</a>
+      <a href="categorias.html" class="active"><i class="fas fa-tags"></i> Categorías</a>
+      <a href="banner.html"><i class="fas fa-image"></i> Banner</a>
+      <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Salir</a>
+    </aside>
+    <main class="ad-main">
+      <div class="ad-header">
+        <h1>Categorías</h1>
+        <button class="ad-btn ad-btn-primary" onclick="openCatModal()"><i class="fas fa-plus"></i> Nueva categoría</button>
+      </div>
+      <div class="ad-card">
+        <table class="ad-table">
+          <thead><tr><th>Orden</th><th>Nombre</th><th>Slug</th><th>Activa</th><th>Acciones</th></tr></thead>
+          <tbody id="catTable"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <div class="ad-modal-overlay" id="catModal">
+    <div class="ad-modal">
+      <h2 id="catModalTitle">Nueva categoría</h2>
+      <input type="hidden" id="catId">
+      <div class="ad-form-group"><label>Nombre *</label><input type="text" id="catNombre"></div>
+      <div class="ad-form-group"><label>Slug *</label><input type="text" id="catSlug"></div>
+      <div class="ad-form-group"><label>Orden</label><input type="number" id="catOrden" value="0"></div>
+      <div class="ad-form-group"><label><input type="checkbox" id="catActiva" checked> Activa</label></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+        <button class="ad-btn ad-btn-secondary" onclick="closeModal('catModal')">Cancelar</button>
+        <button class="ad-btn ad-btn-primary" onclick="saveCat()">Guardar</button>
+      </div>
+    </div>
+  </div>
+  <div id="adToast" class="ad-toast"></div>
+  <script src="./assets/js/admin.js"></script>
+  <script src="./assets/js/categorias.js"></script>
+  <script>
+    async function logout() {
+      await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+      location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

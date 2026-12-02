@@ -1,32 +1,31 @@
-<!-- NAVBAR -->
-<nav class="navbar" id="navbar">
-  <div class="nav-inner">
-    <a href="#" class="logo"><i class="fas fa-tree" style="font-size:.9em;color:var(--accent)"></i> <span class="logo-dot">Vikingos</span></a>
+<!-- HEADER COMPARTIDO -->
+<header>
+  <div class="header-inner">
+    <a class="brand-logo" href="../index.html" aria-label="Vikingos — Inicio">
+      <img src="../assets/img/logo-vikingos.svg" alt="Vikingos — Carpintería, diseño y funcionalidad">
+    </a>
     <ul class="nav-links">
-      <li><a href="index.html">Inicio</a></li>
-      <li><a href="productos.html">Tienda</a></li>
-      <li><a href="#cotizador">Cotizador</a></li>
-      <li><a href="#resenas">Reseñas</a></li>
-      <li><a href="#nosotros">Nosotros</a></li>
-      <li><a href="/admin/index.html">Admin</a></li>
+      <li><a href="../index.html">Inicio</a></li>
+      <li><a href="productos.html" data-page="productos">Tienda</a></li>
+      <li><a href="carrito.html" data-page="carrito">Carrito</a></li>
+      <li><a href="contacto.html" data-page="contacto">Contacto</a></li>
+      <li><a href="../../admin/index.html">Admin</a></li>
     </ul>
-    <div class="nav-actions">
-      <button class="cart-btn" onclick="openCart()">
-        <i class="fas fa-shopping-bag"></i>
-        <span class="cart-badge" id="cartBadge">0</span>
-      </button>
-      <button class="hamburger" id="ham" onclick="toggleMenu()">
-        <span></span><span></span><span></span>
+    <div class="header-actions">
+      <a class="btn-icon" href="carrito.html" title="Ver carrito" aria-label="Ver carrito">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" id="cartBadge">0</span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()" aria-label="Abrir menú">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
     </div>
   </div>
-</nav>
-
-<!-- MOBILE MENU -->
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html" onclick="toggleMenu()">Inicio</a>
-  <a href="productos.html" onclick="toggleMenu()">Tienda</a>
-  <a href="#cotizador" onclick="toggleMenu()">Cotizador</a>
-  <a href="#resenas" onclick="toggleMenu()">Reseñas</a>
-  <a href="#nosotros" onclick="toggleMenu()">Nosotros</a>
-</div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="../index.html">Inicio</a>
+    <a href="productos.html">Tienda</a>
+    <a href="carrito.html">Carrito</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="../../admin/index.html">Admin</a>
+  </nav>
+</header>

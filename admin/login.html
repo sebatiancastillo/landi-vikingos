@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Vikingos Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/img/favicon.svg">
+  <link rel="stylesheet" href="./assets/css/admin.css">
+</head>
+<body>
+  <div class="ad-login-box">
+    <div class="ad-login-brand">
+      <img src="./assets/img/logo-vikingos.svg" alt="Vikingos — Carpintería, diseño y funcionalidad">
+    </div>
+    <h1>Panel de administración</h1>
+    <p>Ingresa con tu usuario para gestionar la tienda.</p>
+    <form id="loginForm">
+      <div class="ad-form-group">
+        <label>Usuario</label>
+        <input type="text" id="username" required autofocus>
+      </div>
+      <div class="ad-form-group">
+        <label>Contraseña</label>
+        <input type="password" id="password" required>
+      </div>
+      <button type="submit" class="ad-btn ad-btn-primary" style="width:100%">Ingresar</button>
+      <p id="loginError" style="color:var(--ad-danger);margin-top:12px;text-align:center;font-size:13px;"></p>
+    </form>
+  </div>
+  <script src="./assets/js/admin.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+      try {
+        const res = await fetch(API_BASE + '/api/auth/login', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          errEl.textContent = data.error || 'Credenciales inválidas';
+          return;
+        }
+        location.href = 'index.html';
+      } catch (err) {
+        errEl.textContent = 'Error de conexión';
+      }
+    });
+  </script>
+</body>
+</html>
