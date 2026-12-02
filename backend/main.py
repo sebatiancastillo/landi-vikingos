@@ -5,10 +5,12 @@ import re
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FRONTEND_DIR = os.path.join(BASE_DIR, 'frontend')
+ADMIN_DIR = os.path.join(BASE_DIR, 'admin')
 from dotenv import load_dotenv
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request, send_from_directory
 from flask_login import LoginManager
 from flask_cors import CORS
 
@@ -56,11 +58,49 @@ def load_user(user_id):
 
 @app.route('/')
 def index():
+    return send_from_directory(FRONTEND_DIR, 'index.html')
+
+
+@app.route('/api')
+def api_index():
     return jsonify({
         'name': 'Vikingos API',
         'version': '1.0.0',
         'status': 'running'
     })
+
+
+@app.route('/assets/<path:filename>')
+def frontend_assets(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, 'assets'), filename)
+
+
+@app.route('/pages/<path:filename>')
+def frontend_pages(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, 'pages'), filename)
+
+
+@app.route('/components/<path:filename>')
+def frontend_components(filename):
+    return send_from_directory(os.path.join(FRONTEND_DIR, 'components'), filename)
+
+
+@app.route('/frontend/<path:filename>')
+def frontend_files(filename):
+    return send_from_directory(FRONTEND_DIR, filename)
+
+
+@app.route('/admin/')
+@app.route('/admin/<path:filename>')
+def admin_files(filename='index.html'):
+    return send_from_directory(ADMIN_DIR, filename)
+
+
+@app.errorhandler(404)
+def not_found(error):
+    if request.path.startswith('/api'):
+        return jsonify({'error': 'Recurso no encontrado'}), 404
+    return send_from_directory(FRONTEND_DIR, '404.html'), 404
 
 
 app.register_blueprint(productos_bp, url_prefix='/api/productos')
@@ -71,9 +111,13 @@ app.register_blueprint(categorias_bp, url_prefix='/api/categorias')
 app.register_blueprint(config_bp, url_prefix='/api/config')
 
 
+# Inicialización idempotente: también se ejecuta cuando el servidor se importa
+# desde un WSGI (PythonAnywhere, Render, etc.).
+init_db()
+ensure_default_admin()
+seed_catalog()
+
+
 if __name__ == '__main__':
-    init_db()
-    ensure_default_admin()
-    seed_catalog()
     debug = os.environ.get('FLASK_DEBUG', '0') == '1'
     app.run(debug=debug, host='0.0.0.0', port=5000)
