@@ -1,4 +1,4 @@
-# Diagramas de Flujo - Artemadera
+# Diagramas de Flujo - Vikingos
 
 ## Flujo de Usuario: Compra
 

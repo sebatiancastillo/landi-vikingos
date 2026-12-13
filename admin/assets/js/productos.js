@@ -5,7 +5,7 @@ async function loadCategories() {
   const res = await fetch(API_BASE + '/api/categorias/', { credentials: 'include' });
   const cats = res.ok ? await res.json() : [];
   const sel = document.getElementById('pCategoria');
-  sel.innerHTML = cats.map(c => `<option value="${c.slug}">${c.nombre}</option>`).join('');
+  sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.nombre)}</option>`).join('');
   if (cats.length === 0) {
     // fallback: categorías por defecto
     const defaults = ['muebles-flotantes','muebles-personalizados','servicios','decoracion'];
@@ -27,8 +27,8 @@ async function loadProducts() {
   }
   tbody.innerHTML = all.map(p => `
     <tr>
-      <td>${p.nombre}${p.demo ? ' <span class="ad-badge ad-badge-demo">Demo</span>' : ''}</td>
-      <td>${p.categoria}</td>
+      <td>${escapeHtml(p.nombre)}${p.demo ? ' <span class="ad-badge ad-badge-demo">Demo</span>' : ''}</td>
+      <td>${escapeHtml(p.categoria)}</td>
       <td>${p.precio != null ? '$' + p.precio.toLocaleString() : '-'}</td>
       <td>${badgeEstado(p.estado)}</td>
       <td>

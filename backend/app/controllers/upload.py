@@ -20,7 +20,7 @@ def upload():
         return jsonify({'error': 'Archivo vacío'}), 400
     url = save_image(file)
     if not url:
-        return jsonify({'error': 'Tipo de archivo no permitido o muy grande (máx 5MB)'}), 400
+        return jsonify({'error': 'Tipo de archivo no permitido o muy grande (máx 6MB)'}), 400
     return jsonify({'url': url}), 201
 
 

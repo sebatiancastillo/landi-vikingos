@@ -5,7 +5,7 @@
 // CONFIGURACIÓN (desde data.js)
 const SITE = (window.SITE_CONFIG || {});
 const CONFIG = {
-  whatsappNumber: SITE.whatsappNumber || '573224502005',
+  whatsappNumber: SITE.whatsappNumber || window.WHATSAPP_NUMBER,
   storeName: SITE.storeName || 'Vikingos',
   currency: SITE.currency || 'COP',
   hideDemo: !!SITE.hideDemo,
@@ -160,20 +160,20 @@ function renderProducts() {
 
   grid.innerHTML = list.map(p => {
     const imgHtml = p.image
-      ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+      ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">`
       : `<div class="product-placeholder"><span class="ph-mark">V</span><span>Foto próximamente</span></div>`;
     const demoBadge = (p.demo && CONFIG.showDemoBadge) ? '<span class="badge badge-demo">Demo</span>' : '';
     return `
     <article class="product-card" onclick="openModal(${p.id})">
       <div class="product-img-wrap">${imgHtml}${demoBadge}</div>
       <div class="card-body">
-        <p class="card-category">${categoryName(p.category)}</p>
-        <h3 class="card-name">${p.name}</h3>
-        <p class="card-code">Código: ${p.sku}</p>
+        <p class="card-category">${escapeHtml(categoryName(p.category))}</p>
+        <h3 class="card-name">${escapeHtml(p.name)}</h3>
+        <p class="card-code">Código: ${escapeHtml(p.sku)}</p>
         <div class="card-price-row">
-          <span class="price-current">${formatPrice(p.price)}</span>
+          <span class="price-current">${escapeHtml(formatPrice(p.price))}</span>
         </div>
-        ${p.finishes && p.finishes.length ? `<div class="card-variants">${p.finishes.slice(0, 3).map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+        ${p.finishes && p.finishes.length ? `<div class="card-variants">${p.finishes.slice(0, 3).map(f => `<span>${escapeHtml(f)}</span>`).join('')}</div>` : ''}
         <button class="btn-add-card" onclick="addToCart(event,${p.id})">+ Añadir al carrito</button>
       </div>
     </article>
@@ -188,13 +188,13 @@ function renderReviews() {
       <div class="review-header">
         <div class="review-avatar">${r.initials}</div>
         <div>
-          <div class="review-name">${r.name}</div>
-          <div class="review-date">${r.date}</div>
+          <div class="review-name">${escapeHtml(r.name)}</div>
+          <div class="review-date">${escapeHtml(r.date)}</div>
         </div>
         <div class="card-stars" style="margin-left:auto">${'★'.repeat(r.stars)}</div>
       </div>
-      <p class="review-text">${r.text}</p>
-      <p class="review-product">Producto: ${r.product}</p>
+      <p class="review-text">${escapeHtml(r.text)}</p>
+      <p class="review-product">Producto: ${escapeHtml(r.product)}</p>
       <span class="verified-badge">✓ Compra verificada</span>
     </div>
   `).join('');
@@ -267,10 +267,10 @@ function renderCartItems() {
   footer.style.display = 'block';
   wrap.innerHTML = cart.map(item => `
     <div class="cart-item">
-      <div class="cart-item-img">${item.image ? `<img src="${item.image}" alt="${item.name}">` : (item.emoji || '🪑')}</div>
+      <div class="cart-item-img">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : (item.emoji || '🪑')}</div>
       <div class="cart-item-info">
-        <div class="cart-item-name">${item.name}</div>
-        <div class="cart-item-code">Código: ${item.sku || item.id}</div>
+        <div class="cart-item-name">${escapeHtml(item.name)}</div>
+        <div class="cart-item-code">Código: ${escapeHtml(item.sku || item.id)}</div>
         <div class="cart-item-actions">
           <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
           <span class="qty-num">${item.qty}</span>
@@ -278,7 +278,7 @@ function renderCartItems() {
           <button class="btn-remove" onclick="removeItem(${item.id})">✕</button>
         </div>
       </div>
-      <div class="cart-item-price">${formatPrice(item.price * item.qty)}</div>
+      <div class="cart-item-price">${escapeHtml(formatPrice(item.price * item.qty))}</div>
     </div>
   `).join('');
 
@@ -358,23 +358,23 @@ function closeCart() {
 function openModal(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
-  const imgHtml = p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="font-size:80px">${p.emoji || '🪑'}</div>`;
-  const galleryHtml = (p.gallery && p.gallery.length) ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${p.gallery.map(g => `<img src="${g}" alt="${p.name}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">`).join('')}</div>` : '';
-  const materialsHtml = (p.materials && p.materials.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Materiales:</strong> ${p.materials.join(', ')}</p>` : '';
-  const dimsHtml = p.dimensions ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Medidas:</strong> ${p.dimensions}</p>` : '';
-  const finishesHtml = (p.finishes && p.finishes.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Acabados:</strong> ${p.finishes.join(', ')}</p>` : '';
+  const imgHtml = p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;">` : `<div style="font-size:80px">${escapeHtml(p.emoji || '🪑')}</div>`;
+  const galleryHtml = (p.gallery && p.gallery.length) ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">${p.gallery.map(g => `<img src="${escapeHtml(g)}" alt="${escapeHtml(p.name)}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">`).join('')}</div>` : '';
+  const materialsHtml = (p.materials && p.materials.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Materiales:</strong> ${p.materials.map(m => escapeHtml(m)).join(', ')}</p>` : '';
+  const dimsHtml = p.dimensions ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Medidas:</strong> ${escapeHtml(p.dimensions)}</p>` : '';
+  const finishesHtml = (p.finishes && p.finishes.length) ? `<p style="font-size:13px;color:var(--muted);margin:4px 0;"><strong>Acabados:</strong> ${p.finishes.map(f => escapeHtml(f)).join(', ')}</p>` : '';
   const demoBadge = (p.demo && CONFIG.showDemoBadge) ? '<span class="badge badge-demo" style="position:static;display:inline-block;margin-bottom:8px;">Demo</span>' : '';
   document.getElementById('modalContent').innerHTML = `
     <div class="modal-gallery">${imgHtml}${galleryHtml}</div>
     <div class="modal-body">
       ${demoBadge}
-      <p class="modal-category">${categoryName(p.category)}${p.subcategory ? ' · ' + p.subcategory : ''}</p>
-      <h2 class="modal-name">${p.name}</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Código: ${p.sku}</p>
+      <p class="modal-category">${escapeHtml(categoryName(p.category))}${p.subcategory ? ' · ' + escapeHtml(p.subcategory) : ''}</p>
+      <h2 class="modal-name">${escapeHtml(p.name)}</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Código: ${escapeHtml(p.sku)}</p>
       <div class="modal-price">
-        <span class="modal-price-main">${formatPrice(p.price)}</span>
+        <span class="modal-price-main">${escapeHtml(formatPrice(p.price))}</span>
       </div>
-      <p class="modal-desc">${p.description || p.desc || ''}</p>
+      <p class="modal-desc">${escapeHtml(p.description || p.desc || '')}</p>
       ${materialsHtml}${dimsHtml}${finishesHtml}
       <div class="modal-actions">
         <button class="btn-add-modal" onclick="addToCart(null,${p.id})">🛒 Añadir al carrito</button>

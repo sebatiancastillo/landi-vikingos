@@ -24,10 +24,22 @@
     return url;
   };
 
+  window.escapeHtml = function (value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#x27;'
+    }[c] || c));
+  };
+
   // ---------- Configuración del sitio ----------
+  const WHATSAPP_NUMBER = '573224502005';
+  window.WHATSAPP_NUMBER = WHATSAPP_NUMBER;
   window.SITE_CONFIG = {
     storeName: 'Vikingos',
-    whatsappNumber: '573224502005',
+    whatsappNumber: WHATSAPP_NUMBER,
     currency: 'COP',
     // true = oculta productos demo en el catálogo público
     hideDemo: true,

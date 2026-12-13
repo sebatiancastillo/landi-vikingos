@@ -1,7 +1,7 @@
 """Blueprint de productos: lectura pública + CRUD administrativo."""
 import json
 from flask import Blueprint, jsonify, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from backend.config.database import get_db_connection
 from backend.app.services.auth import role_required
@@ -29,6 +29,12 @@ def get_productos():
     conn = get_db_connection()
     estado = request.args.get('estado')
     if estado:
+        if estado not in ('draft', 'published', 'archived'):
+            conn.close()
+            return jsonify({'error': 'Estado inválido'}), 400
+        if not current_user.is_authenticated or current_user.role not in ('admin', 'editor'):
+            conn.close()
+            return jsonify({'error': 'No autenticado'}), 401
         rows = conn.execute('SELECT * FROM productos WHERE estado = ? ORDER BY id DESC', (estado,)).fetchall()
     else:
         rows = conn.execute(
@@ -45,10 +51,16 @@ def get_productos():
 def get_producto(pid):
     conn = get_db_connection()
     row = conn.execute('SELECT * FROM productos WHERE id = ?', (pid,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'error': 'Producto no encontrado'}), 404
+    if row['estado'] in ('draft', 'archived') and not (
+        current_user.is_authenticated and current_user.role in ('admin', 'editor')
+    ):
+        conn.close()
+        return jsonify({'error': 'Producto no encontrado'}), 404
     conn.close()
-    if row:
-        return jsonify(_row_to_dict(row))
-    return jsonify({'error': 'Producto no encontrado'}), 404
+    return jsonify(_row_to_dict(row))
 
 
 @productos_bp.route('/', methods=['POST'])

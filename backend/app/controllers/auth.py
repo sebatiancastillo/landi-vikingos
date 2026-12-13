@@ -1,13 +1,14 @@
 """Blueprint de autenticación para el panel admin."""
 from flask import Blueprint, request, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
-
 from backend.app.services.auth import authenticate, ensure_default_admin, get_admin_by_id
+from backend.app.services.rate_limit import limiter
 
 auth_bp = Blueprint('auth', __name__)
 
 
 @auth_bp.route('/login', methods=['POST'])
+@limiter.limit('5 per minute')
 def login():
     data = request.get_json(silent=True) or {}
     username = (data.get('username') or '').strip()

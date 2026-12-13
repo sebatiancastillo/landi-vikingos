@@ -161,7 +161,7 @@ function _construirCategorias() {
   cont.innerHTML = `
     <button class="cat-btn active" onclick="setFiltro('todos', event)">Todos</button>
     ${activas.map(c => `
-      <button class="cat-btn" onclick="setFiltro('${c.id}', event)">${c.icono} ${c.nombre}</button>
+      <button class="cat-btn" onclick="setFiltro('${escapeHtml(c.id)}', event)">${escapeHtml(c.icono)} ${escapeHtml(c.nombre)}</button>
     `).join('')}
   `;
 }
@@ -224,16 +224,16 @@ function _renderGrid(lista) {
     <article class="prod-card" onclick="verDetalle(${p.id})">
       <div class="prod-img">
         ${p.imagen
-          ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy">`
-          : `<span class="prod-ph">${_icono(p.categoria)}</span>`}
+          ? `<img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.nombre)}" loading="lazy">`
+          : `<span class="prod-ph">${escapeHtml(_icono(p.categoria))}</span>`}
         ${p.demo && (window.SITE_CONFIG || {}).showDemoBadge !== false
           ? '<span class="badge badge-demo" style="position:absolute;top:10px;left:10px;">Demo</span>' : ''}
       </div>
       <div class="prod-body">
-        <div class="prod-cat">${_icono(p.categoria)} ${p.categoriaNombre}</div>
-        <div class="prod-name">${p.nombre}</div>
-        <div class="prod-madera">${p.madera || 'Madera seleccionada'} · ${p.sku}</div>
-        <div class="prod-price">${_formatearPrecio(p.precio)}</div>
+        <div class="prod-cat">${escapeHtml(_icono(p.categoria))} ${escapeHtml(p.categoriaNombre)}</div>
+        <div class="prod-name">${escapeHtml(p.nombre)}</div>
+        <div class="prod-madera">${escapeHtml(p.madera || 'Madera seleccionada')} · ${escapeHtml(p.sku)}</div>
+        <div class="prod-price">${escapeHtml(_formatearPrecio(p.precio))}</div>
         <button class="prod-btn" onclick="event.stopPropagation();agregarCarrito(${p.id})">
           <i class="fas fa-shopping-bag"></i> Agregar al carrito
         </button>
@@ -250,21 +250,21 @@ function verDetalle(id) {
   const modal = document.getElementById('productModal');
   if (!modal) return;
 
-  const waNumber = (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
+  const waNumber = window.WHATSAPP_NUMBER || (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
   const storeName = (window.SITE_CONFIG && window.SITE_CONFIG.storeName) || 'Vikingos';
   const waMsg = encodeURIComponent(`Hola ${storeName}! 👋 Me interesa el producto: ${prod.nombre} (Código: ${prod.sku}). ¿Me pueden dar más información?`);
   const imgHtml = prod.imagen
-    ? `<img src="${prod.imagen}" alt="${prod.nombre}">`
-    : `<span style="font-size:64px;">${_icono(prod.categoria)}</span>`;
+    ? `<img src="${escapeHtml(prod.imagen)}" alt="${escapeHtml(prod.nombre)}">`
+    : `<span style="font-size:64px;">${escapeHtml(_icono(prod.categoria))}</span>`;
   const demoBadge = (prod.demo && (window.SITE_CONFIG || {}).showDemoBadge !== false)
     ? '<span class="badge badge-demo" style="position:static;display:inline-block;margin-bottom:8px;">Demo</span>'
     : '';
   const materiales = prod.materiales && prod.materiales.length
-    ? `<p class="prod-madera"><strong>Materiales:</strong> ${prod.materiales.join(', ')}</p>` : '';
+    ? `<p class="prod-madera"><strong>Materiales:</strong> ${prod.materiales.map(m => escapeHtml(m)).join(', ')}</p>` : '';
   const acabados = prod.acabados && prod.acabados.length
-    ? `<p class="prod-madera"><strong>Acabados:</strong> ${prod.acabados.join(', ')}</p>` : '';
+    ? `<p class="prod-madera"><strong>Acabados:</strong> ${prod.acabados.map(a => escapeHtml(a)).join(', ')}</p>` : '';
   const dimensiones = prod.dimensiones
-    ? `<p class="prod-dim"><strong>Medidas:</strong> ${prod.dimensiones}</p>` : '';
+    ? `<p class="prod-dim"><strong>Medidas:</strong> ${escapeHtml(prod.dimensiones)}</p>` : '';
 
   modal.innerHTML = `
     <div class="modal-bg open" id="pmOverlay" style="display:flex;" onclick="if(event.target===this) closeProductModal();">
@@ -273,11 +273,11 @@ function verDetalle(id) {
         <div class="pm-img">${imgHtml}</div>
         <div class="pm-body">
           ${demoBadge}
-          <p class="pm-cat">${_icono(prod.categoria)} ${prod.categoriaNombre}</p>
-          <h2 class="pm-name">${prod.nombre}</h2>
-          <p class="pm-code">Código: ${prod.sku}</p>
-          <p class="pm-price">${_formatearPrecio(prod.precio)}</p>
-          ${prod.descripcion ? `<p class="pm-desc">${prod.descripcion}</p>` : ''}
+          <p class="pm-cat">${escapeHtml(_icono(prod.categoria))} ${escapeHtml(prod.categoriaNombre)}</p>
+          <h2 class="pm-name">${escapeHtml(prod.nombre)}</h2>
+          <p class="pm-code">Código: ${escapeHtml(prod.sku)}</p>
+          <p class="pm-price">${escapeHtml(_formatearPrecio(prod.precio))}</p>
+          ${prod.descripcion ? `<p class="pm-desc">${escapeHtml(prod.descripcion)}</p>` : ''}
           ${materiales}
           ${dimensiones}
           ${acabados}
@@ -406,10 +406,10 @@ function renderCarrito() {
 
   cont.innerHTML = cart.map(item => `
     <div class="cart-page-item">
-      <div class="cart-item-img">${item.image ? `<img src="${item.image}" alt="${item.name}">` : (item.emoji || '🪑')}</div>
+      <div class="cart-item-img">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : (item.emoji || '🪑')}</div>
       <div class="cart-page-item-info">
-        <div class="cart-page-item-name">${item.name}</div>
-        <div class="cart-page-item-code">Código: ${item.sku || item.id}</div>
+        <div class="cart-page-item-name">${escapeHtml(item.name)}</div>
+        <div class="cart-page-item-code">Código: ${escapeHtml(item.sku || item.id)}</div>
         <div class="cart-item-actions">
           <button class="qty-btn" onclick="cambiarCantidad(${item.id},-1)">−</button>
           <span class="qty-num">${item.qty}</span>
@@ -417,7 +417,7 @@ function renderCarrito() {
           <button class="btn-remove" onclick="eliminarDelCarrito(${item.id})">Quitar</button>
         </div>
       </div>
-      <div class="cart-page-item-price">${_formatearPrecio(item.price * item.qty)}</div>
+      <div class="cart-page-item-price">${escapeHtml(_formatearPrecio(item.price * item.qty))}</div>
     </div>
   `).join('');
 
@@ -459,7 +459,7 @@ function checkout() {
 }
 
 function openWhatsApp(msg) {
-  const number = (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
+  const number = window.WHATSAPP_NUMBER || (window.SITE_CONFIG && window.SITE_CONFIG.whatsappNumber) || '573224502005';
   window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 

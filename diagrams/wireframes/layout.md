@@ -1,10 +1,10 @@
-# Wireframes - Artemadera
+# Wireframes - Vikingos
 
 ## Página Principal (Home)
 
 ```
 ┌─────────────────────────────────────────┐
-│ [LOGO] Artemadera    [Tienda] [Cotizador]│
+│ [LOGO] Vikingos    [Tienda] [Cotizador]│
 │                     [Carrito] [☰]      │
 ├─────────────────────────────────────────┤
 │ ┌─────────────────────────────────────┐ │
@@ -33,7 +33,7 @@
 ├─────────────────────────────────────────┤
 │  FOOTER                               │
 │  [Tienda] [Nosotros] [Ayuda]        │
-│  © 2026 Artemadera                    │
+│  © 2026 Vikingos                    │
 └─────────────────────────────────────────┘
 ```
 
@@ -43,7 +43,7 @@
 
 ```
 ┌─────────────────────────────────────────┐
-│ [LOGO] Artemadera    [Carrito] [2]      │
+│ [LOGO] Vikingos    [Carrito] [2]      │
 ├─────────────────────────────────────────┤
 │ Filtros: [Todas ▼] [Madera ▼] [Precio ▼] │
 ├─────────────────────────────────────────┤

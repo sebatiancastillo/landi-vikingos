@@ -10,6 +10,7 @@ con cotización por WhatsApp y panel de administración con autenticación.
 - **Base de datos:** SQLite en desarrollo. La estructura está preparada para
   migrar a PostgreSQL/Supabase o Neon.
 - **Imágenes:** archivos locales en `backend/uploads/` (Cloudinary opcional).
+- **Tests:** pytest para endpoints de seguridad, auth y subida.
 
 ## Inicio rápido (Windows)
 
@@ -22,6 +23,9 @@ cd backend
 python -m pip install -r ..\requirements.txt
 python main.py
 ```
+
+Antes de arrancar, crea `.env` en la raíz con `SECRET_KEY` y `ADMIN_PASSWORD`.
+En producción, `backend/main.py` exige ambos valores y no usa `admin123` por defecto.
 
 La API queda en `http://localhost:5000`.
 
@@ -42,7 +46,7 @@ Abre:
 Credenciales iniciales del panel:
 
 - Usuario: `admin`
-- Contraseña: `admin123`
+- Contraseña: la definida en `ADMIN_PASSWORD` del `.env`.
 
 > Cambia la contraseña antes de publicar el sitio en internet.
 
@@ -94,6 +98,24 @@ Copy-Item .env.example .env
 - `SESSION_COOKIE_SAMESITE` y `SESSION_COOKIE_SECURE`: ajustes de cookie para
   producción con frontend y API en dominios distintos.
 
+## Tests
+
+```powershell
+cd backend
+python -m pytest tests -q
+```
+
+## Despliegue
+
+Guía paso a paso para publicar en **PythonAnywhere** (plan gratuito):
+[`docs/pythonanywhere.md`](docs/pythonanywhere.md).
+
+Incluye: clonado del repo, virtualenv, `.env` de producción, configuración del
+WSGI, archivos estáticos, verificación, backups y solución de problemas.
+Plantilla WSGI lista para copiar: [`docs/pythonanywhere_wsgi.py`](docs/pythonanywhere_wsgi.py).
+
+> El despliegue se ejecuta únicamente con aprobación explícita del dueño.
+
 ## Estructura
 
 ```text
@@ -115,4 +137,5 @@ docs/             Documentación técnica
 - Los productos solo aparecen en el catálogo público si están `published`,
   activos y tienen precio. Para publicar desde el admin también se exige imagen.
 - El sitio **no procesa pagos**: el checkout abre una conversación de WhatsApp.
-- No se ha desplegado en ningún servicio todavía.
+- Despliegue preparado para PythonAnywhere: ver
+  [`docs/pythonanywhere.md`](docs/pythonanywhere.md). Aún no publicado.

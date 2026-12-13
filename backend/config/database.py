@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).parent.parent  # backend/
 ROOT_DIR = BASE_DIR.parent               # raíz del proyecto
-DB_PATH = ROOT_DIR / 'database' / 'artemadera.db'
+DB_PATH = ROOT_DIR / 'database' / 'vikingos.db'
 
 def get_db_connection():
     conn = sqlite3.connect(str(DB_PATH))

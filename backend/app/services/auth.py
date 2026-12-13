@@ -56,8 +56,11 @@ def ensure_default_admin():
     conn.close()
     if count == 0:
         username = os.environ.get('ADMIN_USER', 'admin')
-        password = os.environ.get('ADMIN_PASSWORD', 'admin123')
-        create_admin(username, password, 'admin')
+        password = os.environ.get('ADMIN_PASSWORD')
+        if not password:
+            return None
+        return create_admin(username, password, 'admin')
+    return None
 
 
 from functools import wraps

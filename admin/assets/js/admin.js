@@ -9,6 +9,17 @@ if (!window.API_BASE) {
 }
 const API_BASE = window.API_BASE;
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;'
+  }[c] || c));
+}
+window.escapeHtml = escapeHtml;
+
 function assetUrl(url) {
   if (!url || typeof url !== 'string') return '';
   if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:')) return url;
@@ -79,5 +90,10 @@ async function uploadImage(file) {
 function badgeEstado(estado) {
   const map = { draft: 'ad-badge-draft', published: 'ad-badge-published', archived: 'ad-badge-archived' };
   const label = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
-  return `<span class="ad-badge ${map[estado] || ''}">${label[estado] || estado}</span>`;
+  const value = label[estado] || estado;
+  const cls = map[estado] || '';
+  const el = document.createElement('span');
+  el.className = 'ad-badge ' + cls;
+  el.textContent = value;
+  return el.outerHTML;
 }

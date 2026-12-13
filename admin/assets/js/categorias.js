@@ -13,8 +13,8 @@ async function loadCats() {
   tbody.innerHTML = cats.map(c => `
     <tr>
       <td>${c.orden}</td>
-      <td>${c.nombre}</td>
-      <td>${c.slug}</td>
+      <td>${escapeHtml(c.nombre)}</td>
+      <td>${escapeHtml(c.slug)}</td>
       <td>${c.activo ? '✅' : '❌'}</td>
       <td>
         <button class="ad-btn ad-btn-secondary ad-btn-sm" onclick="editCat(${c.id})"><i class="fas fa-edit"></i></button>

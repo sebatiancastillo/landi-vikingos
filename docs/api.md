@@ -16,8 +16,8 @@ https://tu-dominio.com/api  (producción)
 ## Productos
 
 - `GET /api/productos/` — Lista productos publicados, activos y con precio.
-  Ordena destacados primero. Query: `?estado=draft|published|archived` (admin).
-- `GET /api/productos/<id>` — Detalle de un producto.
+  Ordena destacados primero. Query: `?estado=draft|published|archived` requiere autenticación.
+- `GET /api/productos/<id>` — Detalle de un producto. Los estados `draft` y `archived` requieren autenticación.
 - `POST /api/productos/` — Crear (requiere auth editor). Body: `{ nombre, categoria, descripcion, precio, materiales[], dimensiones, acabados[], imagen, galeria[], estado, destacado, demo, subcategoria, sku }`.
 - `PUT /api/productos/<id>` — Actualizar (requiere auth editor).
 - `DELETE /api/productos/<id>` — Eliminar (requiere auth admin).
@@ -37,13 +37,8 @@ https://tu-dominio.com/api  (producción)
 
 ## Subida de imágenes
 
-- `POST /api/upload/` — Multipart `file`. Devuelve `{ "url": "..." }`. Requiere auth editor. Máximo 5 MB; formatos: jpg, png y webp.
+- `POST /api/upload/` — Multipart `file`. Devuelve `{ "url": "..." }`. Requiere auth editor. Máximo 6 MB; imagen real, redimensionada a máx. 1200 px y convertida a WebP calidad 80. Formatos: jpg, png y webp.
 - `GET /api/upload/uploads/<filename>` — Sirve la imagen (solo almacenamiento local).
-
-## Pedidos
-
-- `GET /api/pedidos/` — Lista pedidos.
-- `POST /api/pedidos/` — Crear pedido. Body: `{ nombre, telefono, email, total, notas }`.
 
 ## Códigos de estado
 

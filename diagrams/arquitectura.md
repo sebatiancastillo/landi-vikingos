@@ -1,4 +1,4 @@
-# Arquitectura del Sistema - Artemadera
+# Arquitectura del Sistema - Vikingos
 
 ```mermaid
 graph TD

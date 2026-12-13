@@ -1,12 +1,12 @@
-# Especificación del Proyecto - Artemadera
+# Especificación del Proyecto - Vikingos
 
 ## 1. Información General
 
-- **Nombre del proyecto:** Artemadera
+- **Nombre del proyecto:** Vikingos
 - **Tipo:** Tienda virtual de artesanías en madera
 - **Descripción:** E-commerce de piezas de madera artesanales feitas a mano en Medellín, Colombia
 - **Target:** Usuarios que buscan productos artesanales en madera en Colombia
-- **WhatsApp:** +57 300 735 4244
+- **WhatsApp:** +57 322 450 2005
 
 ---
 
