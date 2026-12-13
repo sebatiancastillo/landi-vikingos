@@ -3,7 +3,7 @@
 Pasos:
 1. En la pestaña Web, abre "WSGI configuration file".
 2. Borra el contenido de ejemplo y pega TODO este archivo.
-3. Reemplaza TU-USUARIO por tu usuario real de PythonAnywhere.
+3. Reemplaza vikingos por tu usuario real de PythonAnywhere.
 4. Guarda y pulsa Reload.
 
 La app Flask carga `.env`, crea/actualiza la base de datos y siembra el
@@ -12,7 +12,7 @@ administrador inicial al importarse (operaciones idempotentes).
 
 import sys
 
-project_home = '/home/TU-USUARIO/landi-vikingos'
+project_home = '/home/vikingos/landi-vikingos'
 if project_home not in sys.path:
     sys.path.insert(0, project_home)
 

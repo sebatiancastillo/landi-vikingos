@@ -36,9 +36,12 @@ solo servicio Flask. No necesitas dominio propio ni servicios adicionales.
 Registro: <https://www.pythonanywhere.com/registration/register/beginner/>.
 
 Si usas la región europea, entra por `https://eu.pythonanywhere.com/`; tu URL
-será `https://TU-USUARIO.eu.pythonanywhere.com/`.
+será `https://vikingos.eu.pythonanywhere.com/`.
 
-Anota tu **usuario**: lo necesitarás en todas las rutas (`TU-USUARIO`).
+Anota tu **usuario**: lo necesitarás en todas las rutas (`vikingos`).
+
+> Esta guía usa `vikingos` como usuario de ejemplo. Si al registrarte eliges
+> otro, reemplaza `vikingos` por el tuyo en **todas** las rutas y URLs.
 
 ---
 
@@ -89,7 +92,7 @@ FLASK_DEBUG=0
 SECRET_KEY=PEGA_AQUI_LA_CLAVE_GENERADA
 ADMIN_USER=admin
 ADMIN_PASSWORD=UNA_CONTRASENA_LARGA_Y_UNICA
-ALLOWED_ORIGINS=https://TU-USUARIO.pythonanywhere.com
+ALLOWED_ORIGINS=https://vikingos.pythonanywhere.com
 SESSION_COOKIE_SAMESITE=Lax
 SESSION_COOKIE_SECURE=1
 STORAGE_BACKEND=local
@@ -112,11 +115,11 @@ En la pestaña **Web**:
 1. **Add a new web app**.
 2. Elegir **Manual configuration** (no "Flask" automático).
 3. Elegir la **misma versión de Python** del virtualenv.
-4. Dominio: `TU-USUARIO.pythonanywhere.com`.
+4. Dominio: `vikingos.pythonanywhere.com`.
 5. En **Virtualenv**, poner:
 
    ```text
-   /home/TU-USUARIO/.virtualenvs/vikingos
+   /home/vikingos/.virtualenvs/vikingos
    ```
 
 6. Abrir el archivo WSGI (enlace *WSGI configuration file*) y dejar exactamente:
@@ -124,7 +127,7 @@ En la pestaña **Web**:
    ```python
    import sys
 
-   project_home = '/home/TU-USUARIO/landi-vikingos'
+   project_home = '/home/vikingos/landi-vikingos'
    if project_home not in sys.path:
        sys.path.insert(0, project_home)
 
@@ -139,8 +142,8 @@ En la pestaña **Web**:
 
    | URL       | Directory                                        |
    |-----------|--------------------------------------------------|
-   | `/assets/`| `/home/TU-USUARIO/landi-vikingos/frontend/assets` |
-   | `/admin/assets/` | `/home/TU-USUARIO/landi-vikingos/admin/assets` |
+   | `/assets/`| `/home/vikingos/landi-vikingos/frontend/assets` |
+   | `/admin/assets/` | `/home/vikingos/landi-vikingos/admin/assets` |
 
    No es obligatorio: Flask ya sirve esos archivos correctamente.
 
@@ -153,16 +156,16 @@ Solo cuando la configuración esté revisada, pulsa **Reload** en la pestaña We
 Comprueba en el navegador:
 
 ```text
-https://TU-USUARIO.pythonanywhere.com/
-https://TU-USUARIO.pythonanywhere.com/pages/productos.html
-https://TU-USUARIO.pythonanywhere.com/admin/login.html
-https://TU-USUARIO.pythonanywhere.com/api/productos/
+https://vikingos.pythonanywhere.com/
+https://vikingos.pythonanywhere.com/pages/productos.html
+https://vikingos.pythonanywhere.com/admin/login.html
+https://vikingos.pythonanywhere.com/api/productos/
 ```
 
 Prueba rápida de la API desde la consola:
 
 ```bash
-curl -s https://TU-USUARIO.pythonanywhere.com/api/productos/ | head -c 300
+curl -s https://vikingos.pythonanywhere.com/api/productos/ | head -c 300
 ```
 
 Lista de verificación:
@@ -232,7 +235,7 @@ Si quieres publicar el mismo catálogo, banner y fotos de tu equipo:
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | Error 500 al abrir el sitio | Falta `SECRET_KEY` o `ADMIN_PASSWORD`, o el WSGI no importa | Revisa el **error log** en la pestaña Web; completa `.env` y pulsa Reload |
-| `ModuleNotFoundError: backend` | Ruta `project_home` incorrecta | Corrige el WSGI con `/home/TU-USUARIO/landi-vikingos` |
+| `ModuleNotFoundError: backend` | Ruta `project_home` incorrecta | Corrige el WSGI con `/home/vikingos/landi-vikingos` |
 | `no such table: productos` | La base no se inicializó | En consola: `cd ~/landi-vikingos && python -c "import backend.main"` y Reload |
 | Las fotos subidas dan 404/500 | Falta la carpeta o permisos | `mkdir -p ~/landi-vikingos/backend/uploads && chmod -R u+rwX ~/landi-vikingos/backend/uploads` |
 | La sesión no se mantiene | Cookie `Secure` sin HTTPS o dominio distinto | Usa siempre `https://…pythonanywhere.com` y `ALLOWED_ORIGINS` exacto |
@@ -246,7 +249,7 @@ Si quieres publicar el mismo catálogo, banner y fotos de tu equipo:
 - 1 web app con 1 worker, 512 MiB de disco.
 - 100 CPU-seconds/día para consolas y tareas (los requests web no cuentan).
 - Sin SSH ni tareas programadas en cuentas nuevas.
-- HTTPS gratuito en `https://TU-USUARIO.pythonanywhere.com/` (sin dominio propio).
+- HTTPS gratuito en `https://vikingos.pythonanywhere.com/` (sin dominio propio).
 - Ancho de banda “bajo”, sin garantía: suficiente para tráfico pequeño.
 - La web app se apaga tras ~1 mes sin uso; los archivos **no** se borran.
 - SQLite funciona con 1 worker y tráfico bajo. Para crecer, migrar a
